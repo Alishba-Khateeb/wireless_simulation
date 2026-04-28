@@ -1,0 +1,2532 @@
+{
+  "version": 2,
+  "font-faces": [
+    [
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+      "Noto Sans CJK JP",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+      "Noto Sans CJK JP",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+      "Noto Serif CJK JP",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
+      "Noto Serif CJK JP",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Regular.otf",
+      "Nimbus Mono PS",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Oblique.otf",
+      "Nimbus Sans Narrow",
+      "Oblique",
+      400,
+      4
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/D050000L.otf",
+      "D050000L",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWBookman-Light.otf",
+      "URW Bookman",
+      "Light",
+      300,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSans-BoldItalic.otf",
+      "Nimbus Sans",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSans-Regular.otf",
+      "Nimbus Sans",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf",
+      "Nimbus Sans",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-BoldOblique.otf",
+      "Nimbus Sans Narrow",
+      "Bold Oblique",
+      700,
+      4
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWBookman-DemiItalic.otf",
+      "URW Bookman",
+      "Demi Italic",
+      600,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWBookman-Demi.otf",
+      "URW Bookman",
+      "Demi",
+      600,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusRoman-Italic.otf",
+      "Nimbus Roman",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Bold.otf",
+      "Nimbus Sans Narrow",
+      "Bold",
+      700,
+      4
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWGothic-DemiOblique.otf",
+      "URW Gothic",
+      "Demi Oblique",
+      600,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWGothic-Book.otf",
+      "URW Gothic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/C059-Roman.otf",
+      "C059",
+      "Roman",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/C059-Bold.otf",
+      "C059",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/C059-BdIta.otf",
+      "C059",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/P052-BoldItalic.otf",
+      "P052",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusRoman-Regular.otf",
+      "Nimbus Roman",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSans-Italic.otf",
+      "Nimbus Sans",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/C059-Italic.otf",
+      "C059",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWGothic-BookOblique.otf",
+      "URW Gothic",
+      "Book Oblique",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/P052-Roman.otf",
+      "P052",
+      "Roman",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusRoman-Bold.otf",
+      "Nimbus Roman",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/StandardSymbolsPS.otf",
+      "Standard Symbols PS",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusRoman-BoldItalic.otf",
+      "Nimbus Roman",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Bold.otf",
+      "Nimbus Mono PS",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWGothic-Demi.otf",
+      "URW Gothic",
+      "Demi",
+      600,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/P052-Bold.otf",
+      "P052",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusSansNarrow-Regular.otf",
+      "Nimbus Sans Narrow",
+      "Regular",
+      400,
+      4
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/P052-Italic.otf",
+      "P052",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-Italic.otf",
+      "Nimbus Mono PS",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/URWBookman-LightItalic.otf",
+      "URW Bookman",
+      "Light Italic",
+      300,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/Z003-MediumItalic.otf",
+      "Z003",
+      "Medium Italic",
+      500,
+      5
+    ],
+    [
+      "/usr/share/fonts/opentype/urw-base35/NimbusMonoPS-BoldItalic.otf",
+      "Nimbus Mono PS",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+      "Droid Sans Fallback",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansChakma-Regular.ttf",
+      "Noto Sans Chakma",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKhmer-Regular.ttf",
+      "Noto Serif Khmer",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansThai-Bold.ttf",
+      "Noto Sans Thai",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLisu-Regular.ttf",
+      "Noto Sans Lisu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTelugu-Regular.ttf",
+      "Noto Sans Telugu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTibetan-Regular.ttf",
+      "Noto Serif Tibetan",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMeeteiMayek-Regular.ttf",
+      "Noto Sans MeeteiMayek",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTibetan-Bold.ttf",
+      "Noto Serif Tibetan",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMono-Bold.ttf",
+      "Noto Sans Mono",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTakri-Regular.ttf",
+      "Noto Sans Takri",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAhaggar-Regular.ttf",
+      "Noto Sans Tifinagh Ahaggar",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansEgyptianHieroglyphs-Regular.ttf",
+      "Noto Sans EgyptHiero",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldSouthArabian-Regular.ttf",
+      "Noto Sans OldSouArab",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKhojki-Bold.ttf",
+      "Noto Serif Khojki",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTelugu-Bold.ttf",
+      "Noto Sans Telugu",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansShavian-Regular.ttf",
+      "Noto Sans Shavian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOlChiki-Bold.ttf",
+      "Noto Sans Ol Chiki",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifThai-Regular.ttf",
+      "Noto Serif Thai",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansInscriptionalParthian-Regular.ttf",
+      "Noto Sans InsParthi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+      "Noto Sans",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDuployan-Regular.ttf",
+      "Noto Sans Duployan",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBamum-Bold.ttf",
+      "Noto Sans Bamum",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSaurashtra-Regular.ttf",
+      "Noto Sans Saurashtra",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDisplay-BoldItalic.ttf",
+      "Noto Sans Display",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMedefaidrin-Bold.ttf",
+      "Noto Sans Medefaidrin",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+      "Noto Sans Devanagari",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSiddham-Regular.ttf",
+      "Noto Sans Siddham",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghSIL-Regular.ttf",
+      "Noto Sans Tifinagh SIL",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTamil-Regular.ttf",
+      "Noto Sans Tamil",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSans-Italic.ttf",
+      "Noto Sans",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSyriac-Regular.ttf",
+      "Noto Sans Syriac",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKhmer-Bold.ttf",
+      "Noto Sans Khmer",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldHungarian-Regular.ttf",
+      "Noto Sans OldHung",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKhojki-Regular.ttf",
+      "Noto Sans Khojki",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOlChiki-Regular.ttf",
+      "Noto Sans Ol Chiki",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAzawagh-Regular.ttf",
+      "Noto Sans Tifinagh Azawagh",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKaithi-Regular.ttf",
+      "Noto Sans Kaithi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansImperialAramaic-Regular.ttf",
+      "Noto Sans ImpAramaic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTangut-Regular.ttf",
+      "Noto Serif Tangut",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCaucasianAlbanian-Regular.ttf",
+      "Noto Sans CaucAlban",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoRashiHebrew-Bold.ttf",
+      "Noto Rashi Hebrew",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGurmukhi-Regular.ttf",
+      "Noto Sans Gurmukhi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansModi-Regular.ttf",
+      "Noto Sans Modi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGrantha-Regular.ttf",
+      "Noto Serif Grantha",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCarian-Regular.ttf",
+      "Noto Sans Carian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBhaiksuki-Regular.ttf",
+      "Noto Sans Bhaiksuki",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+      "Noto Sans Arabic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifEthiopic-Bold.ttf",
+      "Noto Serif Ethiopic",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifMyanmar-Regular.ttf",
+      "Noto Serif Myanmar",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSogdian-Regular.ttf",
+      "Noto Sans Sogdian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMendeKikakui-Regular.ttf",
+      "Noto Sans Mende Kikakui",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPahawhHmong-Regular.ttf",
+      "Noto Sans Pahawh Hmong",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansWarangCiti-Regular.ttf",
+      "Noto Sans WarangCiti",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansThaana-Regular.ttf",
+      "Noto Sans Thaana",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf",
+      "Noto Sans Thai",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMyanmar-Regular.ttf",
+      "Noto Sans Myanmar",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldPersian-Regular.ttf",
+      "Noto Sans OldPersian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf",
+      "Noto Sans Arabic",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMalayalam-Regular.ttf",
+      "Noto Sans Malayalam",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSundanese-Regular.ttf",
+      "Noto Sans Sundanese",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf",
+      "Noto Sans Bengali",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansElbasan-Regular.ttf",
+      "Noto Sans Elbasan",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansNushu-Regular.ttf",
+      "Noto Sans Nushu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldTurkic-Regular.ttf",
+      "Noto Sans Old Turkic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBassaVah-Regular.ttf",
+      "Noto Sans Bassa Vah",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansWancho-Regular.ttf",
+      "Noto Sans Wancho",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansIndicSiyaqNumbers-Regular.ttf",
+      "Noto Sans Indic Siyaq Numbers",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMasaramGondi-Regular.ttf",
+      "Noto Sans Masaram Gondi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTaiTham-Bold.ttf",
+      "Noto Sans Tai Tham",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAdlamUnjoined-Regular.ttf",
+      "Noto Sans Adlam Unjoined",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoNastaliqUrdu-Regular.ttf",
+      "Noto Nastaliq Urdu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOsmanya-Regular.ttf",
+      "Noto Sans Osmanya",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifMyanmar-Bold.ttf",
+      "Noto Serif Myanmar",
+      "Bold",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldSogdian-Regular.ttf",
+      "Noto Sans OldSogdian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBuhid-Regular.ttf",
+      "Noto Sans Buhid",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMandaic-Regular.ttf",
+      "Noto Sans Mandaic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSylotiNagri-Regular.ttf",
+      "Noto Sans Syloti Nagri",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoRashiHebrew-Regular.ttf",
+      "Noto Rashi Hebrew",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMarchen-Regular.ttf",
+      "Noto Sans Marchen",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifMalayalam-Regular.ttf",
+      "Noto Serif Malayalam",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+      "Noto Color Emoji",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoMono-Regular.ttf",
+      "Noto Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifNyiakengPuachueHmong-Regular.ttf",
+      "Noto Serif Hmong Nyiakeng",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGujarati-Regular.ttf",
+      "Noto Sans Gujarati",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTamilSlanted-Regular.ttf",
+      "NotoSerifTamilSlanted",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKhojki-Regular.ttf",
+      "Noto Serif Khojki",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGeorgian-Regular.ttf",
+      "Noto Sans Georgian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAPT-Regular.ttf",
+      "Noto Sans Tifinagh APT",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerif-Regular.ttf",
+      "Noto Serif",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKannada-Regular.ttf",
+      "Noto Serif Kannada",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSinhala-Bold.ttf",
+      "Noto Sans Sinhala",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLinearA-Regular.ttf",
+      "Noto Sans Linear A",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansJavanese-Bold.ttf",
+      "Noto Sans Javanese",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSymbols2-Regular.ttf",
+      "Noto Sans Symbols2",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLinearB-Regular.ttf",
+      "Noto Sans Linear B",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf",
+      "Noto Kufi Arabic",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifThai-Bold.ttf",
+      "Noto Serif Thai",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMalayalam-Bold.ttf",
+      "Noto Sans Malayalam",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBalinese-Regular.ttf",
+      "Noto Sans Balinese",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansInscriptionalPahlavi-Regular.ttf",
+      "Noto Sans InsPahlavi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKannada-Regular.ttf",
+      "Noto Sans Kannada",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifAhom-Regular.ttf",
+      "Noto Serif Ahom",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTaiLe-Regular.ttf",
+      "Noto Sans Tai Le",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoLoopedLao-Bold.ttf",
+      "Noto Looped Lao Bold",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Bold.ttf",
+      "Noto Serif Display",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMayanNumerals-Regular.ttf",
+      "Noto Sans Mayan Numerals",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoLoopedThai-Regular.ttf",
+      "Noto Looped Thai Regular",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKayahLi-Bold.ttf",
+      "Noto Sans Kayah Li",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoLoopedThai-Bold.ttf",
+      "Noto Looped Thai Bold",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMultani-Regular.ttf",
+      "Noto Sans Multani",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTelugu-Bold.ttf",
+      "Noto Serif Telugu",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMeeteiMayek-Bold.ttf",
+      "Noto Sans MeeteiMayek",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Regular.ttf",
+      "Noto Serif Devanagari",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLydian-Regular.ttf",
+      "Noto Sans Lydian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCham-Regular.ttf",
+      "Noto Sans Cham",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGujarati-Regular.ttf",
+      "Noto Serif Gujarati",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansNKo-Regular.ttf",
+      "Noto Sans NKo",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerif-BoldItalic.ttf",
+      "Noto Serif",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGeorgian-Bold.ttf",
+      "Noto Serif Georgian",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldNorthArabian-Regular.ttf",
+      "Noto Sans OldNorArab",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHanunoo-Regular.ttf",
+      "Noto Sans Hanunoo",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGrantha-Regular.ttf",
+      "Noto Sans Grantha",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAvestan-Regular.ttf",
+      "Noto Sans Avestan",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCham-Bold.ttf",
+      "Noto Sans Cham",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBrahmi-Regular.ttf",
+      "Noto Sans Brahmi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+      "Noto Sans Devanagari",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKhmer-Regular.ttf",
+      "Noto Sans Khmer",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTaiViet-Regular.ttf",
+      "Noto Sans Tai Viet",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLisu-Bold.ttf",
+      "Noto Sans Lisu",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDisplay-BoldItalic.ttf",
+      "Noto Serif Display",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghGhat-Regular.ttf",
+      "Noto Sans Tifinagh Ghat",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMeroitic-Regular.ttf",
+      "Noto Sans Meroitic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Italic.ttf",
+      "Noto Serif Display",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHanifiRohingya-Regular.ttf",
+      "Noto Sans Hanifi Rohingya",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOgham-Regular.ttf",
+      "Noto Sans Ogham",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifEthiopic-Regular.ttf",
+      "Noto Serif Ethiopic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAgrawImazighen-Regular.ttf",
+      "Noto Sans Tifinagh Agraw Imazighen",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGurmukhi-Bold.ttf",
+      "Noto Serif Gurmukhi",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCanadianAboriginal-Bold.ttf",
+      "Noto Sans CanAborig",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTamilSupplement-Regular.ttf",
+      "Noto Sans Tamil Supplement",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Bold.ttf",
+      "Noto Naskh Arabic",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSoyombo-Regular.ttf",
+      "Noto Sans Soyombo",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMyanmar-Bold.ttf",
+      "Noto Sans Myanmar",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGeorgian-Bold.ttf",
+      "Noto Sans Georgian",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGothic-Regular.ttf",
+      "Noto Sans Gothic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf",
+      "Noto Sans Bengali",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHebrew-Regular.ttf",
+      "Noto Sans Hebrew",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLimbu-Regular.ttf",
+      "Noto Sans Limbu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifBengali-Bold.ttf",
+      "Noto Serif Bengali",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCherokee-Regular.ttf",
+      "Noto Sans Cherokee",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoMusic-Regular.ttf",
+      "Noto Music",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoNastaliqUrdu-Bold.ttf",
+      "Noto Nastaliq Urdu",
+      "Bold",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSoraSompeng-Regular.ttf",
+      "Noto Sans Sora Sompeng",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSoraSompeng-Bold.ttf",
+      "Noto Sans Sora Sompeng",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLao-Regular.ttf",
+      "Noto Sans Lao",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDisplay-Regular.ttf",
+      "Noto Serif Display",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCoptic-Regular.ttf",
+      "Noto Sans Coptic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAir-Regular.ttf",
+      "Noto Sans Tifinagh Air",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansNabataean-Regular.ttf",
+      "Noto Sans Nabataean",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBatak-Regular.ttf",
+      "Noto Sans Batak",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansRejang-Regular.ttf",
+      "Noto Sans Rejang",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansNewTaiLue-Regular.ttf",
+      "Noto Sans NewTaiLue",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansArmenian-Regular.ttf",
+      "Noto Sans Armenian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifSinhala-Bold.ttf",
+      "Noto Serif Sinhala",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifLao-Bold.ttf",
+      "Noto Serif Lao",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSymbols-Bold.ttf",
+      "Noto Sans Symbols",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTamil-Bold.ttf",
+      "Noto Sans Tamil",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOriya-Bold.ttf",
+      "Noto Sans Oriya",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldItalic-Regular.ttf",
+      "Noto Sans Old Italic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMahajani-Regular.ttf",
+      "Noto Sans Mahajani",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansVai-Regular.ttf",
+      "Noto Sans Vai",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAdlam-Regular.ttf",
+      "Noto Sans Adlam",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKannada-Bold.ttf",
+      "Noto Sans Kannada",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTamil-Bold.ttf",
+      "Noto Serif Tamil",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansJavanese-Regular.ttf",
+      "Noto Sans Javanese",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDisplay-Italic.ttf",
+      "Noto Sans Display",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAnatolianHieroglyphs-Regular.ttf",
+      "Noto Sans AnatoHiero",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifMalayalam-Bold.ttf",
+      "Noto Serif Malayalam",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSignWriting-Regular.ttf",
+      "Noto Sans SignWrit",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTamilSlanted-Bold.ttf",
+      "NotoSerifTamilSlanted",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCherokee-Bold.ttf",
+      "Noto Sans Cherokee",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifHebrew-Bold.ttf",
+      "Noto Serif Hebrew",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifNyiakengPuachueHmong-Bold.ttf",
+      "Noto Serif Hmong Nyiakeng",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghAdrar-Regular.ttf",
+      "Noto Sans Tifinagh Adrar",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDeseret-Regular.ttf",
+      "Noto Sans Deseret",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansEthiopic-Bold.ttf",
+      "Noto Sans Ethiopic",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansUgaritic-Regular.ttf",
+      "Noto Sans Ugaritic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOriya-Regular.ttf",
+      "Noto Sans Oriya",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHanifiRohingya-Bold.ttf",
+      "Noto Sans Hanifi Rohingya",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDisplay-Bold.ttf",
+      "Noto Sans Display",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOsage-Regular.ttf",
+      "Noto Sans Osage",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPalmyrene-Regular.ttf",
+      "Noto Sans Palmyrene",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPsalterPahlavi-Regular.ttf",
+      "Noto Sans PsaPahlavi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoTraditionalNushu-Regular.ttf",
+      "Noto Traditional Nushu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMiao-Regular.ttf",
+      "Noto Sans Miao",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGunjalaGondi-Regular.ttf",
+      "Noto Sans Gunjala Gondi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifYezidi-Bold.ttf",
+      "Noto Serif Yezidi",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoNaskhArabic-Regular.ttf",
+      "Noto Naskh Arabic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSymbols-Regular.ttf",
+      "Noto Sans Symbols",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTagalog-Regular.ttf",
+      "Noto Sans Tagalog",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansElymaic-Regular.ttf",
+      "Noto Sans Elymaic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansThaana-Bold.ttf",
+      "Noto Sans Thaana",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifHebrew-Regular.ttf",
+      "Noto Serif Hebrew",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMro-Regular.ttf",
+      "Noto Sans Mro",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifSinhala-Regular.ttf",
+      "Noto Serif Sinhala",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghRhissaIxa-Regular.ttf",
+      "Noto Sans Tifinagh Rhissa Ixa",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGeorgian-Regular.ttf",
+      "Noto Serif Georgian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+      "Noto Serif",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMath-Regular.ttf",
+      "Noto Sans Math",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGurmukhi-Bold.ttf",
+      "Noto Sans Gurmukhi",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDevanagari-Bold.ttf",
+      "Noto Serif Devanagari",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSinhala-Regular.ttf",
+      "Noto Sans Sinhala",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTamil-Regular.ttf",
+      "Noto Serif Tamil",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifBengali-Regular.ttf",
+      "Noto Serif Bengali",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghTawellemmet-Regular.ttf",
+      "Noto Sans Tifinagh Tawellemmet",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMono-Regular.ttf",
+      "Noto Sans Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHatran-Regular.ttf",
+      "Noto Sans Hatran",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKhmer-Bold.ttf",
+      "Noto Serif Khmer",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLao-Bold.ttf",
+      "Noto Sans Lao",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBamum-Regular.ttf",
+      "Noto Sans Bamum",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSundanese-Bold.ttf",
+      "Noto Sans Sundanese",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansOldPermic-Regular.ttf",
+      "Noto Sans Old Permic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAdlam-Bold.ttf",
+      "Noto Sans Adlam",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoKufiArabic-Regular.ttf",
+      "Noto Kufi Arabic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansAdlamUnjoined-Bold.ttf",
+      "Noto Sans Adlam Unjoined",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansHebrew-Bold.ttf",
+      "Noto Sans Hebrew",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansNewa-Regular.ttf",
+      "Noto Sans Newa",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansArmenian-Bold.ttf",
+      "Noto Sans Armenian",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBalinese-Bold.ttf",
+      "Noto Sans Balinese",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGurmukhi-Regular.ttf",
+      "Noto Serif Gurmukhi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifArmenian-Bold.ttf",
+      "Noto Serif Armenian",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifYezidi-Regular.ttf",
+      "Noto Serif Yezidi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansEthiopic-Regular.ttf",
+      "Noto Sans Ethiopic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTagbanwa-Regular.ttf",
+      "Noto Sans Tagbanwa",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPhoenician-Regular.ttf",
+      "Noto Sans Phoenician",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifLao-Regular.ttf",
+      "Noto Serif Lao",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifKannada-Bold.ttf",
+      "Noto Serif Kannada",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSans-BoldItalic.ttf",
+      "Noto Sans",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansRunic-Regular.ttf",
+      "Noto Sans Runic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLycian-Regular.ttf",
+      "Noto Sans Lycian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKhudawadi-Regular.ttf",
+      "Noto Sans Khudawadi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMedefaidrin-Regular.ttf",
+      "Noto Sans Medefaidrin",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifTelugu-Regular.ttf",
+      "Noto Serif Telugu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPauCinHau-Regular.ttf",
+      "Noto Sans PauCinHau",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSharada-Regular.ttf",
+      "Noto Sans Sharada",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansPhagsPa-Regular.ttf",
+      "Noto Sans PhagsPa",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGujarati-Bold.ttf",
+      "Noto Sans Gujarati",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifArmenian-Regular.ttf",
+      "Noto Serif Armenian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifDogra-Regular.ttf",
+      "Noto Serif Dogra",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinagh-Regular.ttf",
+      "Noto Sans Tifinagh",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCanadianAboriginal-Regular.ttf",
+      "Noto Sans CanAborig",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansLepcha-Regular.ttf",
+      "Noto Sans Lepcha",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansYi-Regular.ttf",
+      "Noto Sans Yi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifGujarati-Bold.ttf",
+      "Noto Serif Gujarati",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerifBalinese-Regular.ttf",
+      "Noto Serif Balinese",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTifinaghHawad-Regular.ttf",
+      "Noto Sans Tifinagh Hawad",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansDisplay-Regular.ttf",
+      "Noto Sans Display",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTaiTham-Regular.ttf",
+      "Noto Sans Tai Tham",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+      "Noto Sans",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKharoshthi-Regular.ttf",
+      "Noto Sans Kharoshthi",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansKayahLi-Regular.ttf",
+      "Noto Sans Kayah Li",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCypriot-Regular.ttf",
+      "Noto Sans Cypriot",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansMongolian-Regular.ttf",
+      "Noto Sans Mongolian",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansBuginese-Regular.ttf",
+      "Noto Sans Buginese",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansGlagolitic-Regular.ttf",
+      "Noto Sans Glagolitic",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansCuneiform-Regular.ttf",
+      "Noto Sans Cuneiform",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansZanabazarSquare-Regular.ttf",
+      "Noto Sans Zanabazar",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf",
+      "Noto Serif",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansManichaean-Regular.ttf",
+      "Noto Sans Manichaean",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansSamaritan-Regular.ttf",
+      "Noto Sans Samaritan",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoSansTirhuta-Regular.ttf",
+      "Noto Sans Tirhuta",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/noto/NotoLoopedLao-Regular.ttf",
+      "Noto Looped Lao Regular",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+      "Liberation Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Bold.ttf",
+      "Liberation Sans Narrow",
+      "Bold",
+      700,
+      3
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf",
+      "Liberation Sans Narrow",
+      "Regular",
+      400,
+      3
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSans-BoldItalic.ttf",
+      "Liberation Sans",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-BoldItalic.ttf",
+      "Liberation Sans Narrow",
+      "Bold Italic",
+      700,
+      3
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+      "Liberation Sans",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+      "Liberation Sans",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf",
+      "Liberation Serif",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+      "Liberation Serif",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf",
+      "Liberation Sans",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationMono-BoldItalic.ttf",
+      "Liberation Mono",
+      "Bold Italic",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+      "Liberation Serif",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+      "Liberation Serif",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Italic.ttf",
+      "Liberation Sans Narrow",
+      "Italic",
+      400,
+      3
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+      "Liberation Mono",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/liberation/LiberationMono-Italic.ttf",
+      "Liberation Mono",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+      "DejaVu Sans Mono",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf",
+      "DejaVu Sans Mono",
+      "Oblique",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+      "DejaVu Sans",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+      "DejaVu Serif",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+      "DejaVu Sans",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf",
+      "DejaVu Sans Mono",
+      "Bold Oblique",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+      "DejaVu Serif",
+      "Bold",
+      700,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+      "DejaVu Sans Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono-R.ttf",
+      "Ubuntu Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono-B.ttf",
+      "Ubuntu Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono[wght].ttf",
+      "Ubuntu Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-C.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-B.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-RI.ttf",
+      "Ubuntu",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-M.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-R.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono-Italic[wght].ttf",
+      "Ubuntu Mono",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono-BI.ttf",
+      "Ubuntu Mono",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-BI.ttf",
+      "Ubuntu",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-Italic[wdth,wght].ttf",
+      "Ubuntu",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuSansMono-Italic[wght].ttf",
+      "Ubuntu Sans Mono",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-LI.ttf",
+      "Ubuntu",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuMono-RI.ttf",
+      "Ubuntu Mono",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuSansMono[wght].ttf",
+      "Ubuntu Sans Mono",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuSans-Italic[wdth,wght].ttf",
+      "Ubuntu Sans",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/UbuntuSans[wdth,wght].ttf",
+      "Ubuntu Sans",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-MI.ttf",
+      "Ubuntu",
+      "Italic",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-Th.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/usr/share/fonts/truetype/ubuntu/Ubuntu-L.ttf",
+      "Ubuntu",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/home/alyyan/.fonts/Roboto-Medium.ttf",
+      "Roboto Medium",
+      "Regular",
+      500,
+      5
+    ],
+    [
+      "/home/alyyan/.fonts/Roboto-Regular.ttf",
+      "Roboto",
+      "Regular",
+      400,
+      5
+    ],
+    [
+      "/home/alyyan/.fonts/CustomTkinter_shapes_font.otf",
+      "CustomTkinter_shapes_font",
+      "Regular",
+      500,
+      5
+    ]
+  ]
+}

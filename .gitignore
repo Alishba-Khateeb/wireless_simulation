@@ -1,0 +1,20 @@
+.conda/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+*.log
+dist/
+build/
+*.egg-info/
+*.pyc
+*.pyo
+.DS_Store
+
+# Local datasets and generated outputs
+CData/
+data/generated/
+artifacts/

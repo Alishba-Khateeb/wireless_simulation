@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="top-nav" aria-label="Primary">
+      <a class="brand-mark" href="/">Wireless Simulation Studio</a>
+      <div class="nav-links">
+        <a class="nav-link" href="/">Studio</a>
+        <a class="nav-link is-active" href="/predictor">Live Predictor</a>
+      </div>
+    </nav>
+
+    <header class="hero-shell hero-shell-compact">
+      <div class="hero-backdrop"></div>
+      <div class="hero hero-predictor">
+        <div class="hero-copy">
+          <p class="eyebrow">Real-Time Estimation</p>
+          <h1 class="predictor-title">Live Signal Predictor</h1>
+          <p class="hero-text">
+            Enter transmitter and receiver coordinates, pick a trained baseline artifact, and get
+            an immediate RSSI estimate with derived geometry and signal quality guidance.
+          </p>
+          <div class="hero-actions">
+            <a class="hero-link hero-link-strong" href="/">Back to studio</a>
+          </div>
+        </div>
+
+        <aside class="runtime-panel predictor-runtime" aria-labelledby="predictor-runtime-title">
+          <div class="panel-heading">
+            <p class="panel-kicker">Predictor Runtime</p>
+            <h2 id="predictor-runtime-title">Model and device context</h2>
+          </div>
+          <div id="predictor-runtime-summary" class="runtime-summary" aria-live="polite">
+            <p class="placeholder-line">Loading runtime diagnostics...</p>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-layout predictor-layout">
+      <section class="predictor-grid">
+        <article class="work-panel predictor-form-panel">
+          <div class="panel-heading">
+            <p class="panel-kicker">Manual Input</p>
+            <h2>Estimate from user-entered values</h2>
+          </div>
+          <p class="panel-copy">
+            This page uses saved baseline `.joblib` models. Auto-predict can run whenever you edit
+            inputs, or you can use the manual button.
+          </p>
+
+          <form id="live-predict-form" class="studio-form">
+            <div class="field-grid">
+              <label class="field field-span">
+                <span>Saved baseline model</span>
+                <input
+                  name="model_path"
+                  list="model-paths"
+                  value="artifacts/models/baseline.joblib"
+                  required
+                />
+              </label>
+
+              <div class="section-divider field-span">
+                <span>Receiver position</span>
+              </div>
+              <label class="field">
+                <span>RX X</span>
+                <input name="rx_x" type="number" step="0.1" value="5.0" required />
+              </label>
+              <label class="field">
+                <span>RX Y</span>
+                <input name="rx_y" type="number" step="0.1" value="5.0" required />
+              </label>
+              <label class="field">
+                <span>RX Z</span>
+                <input name="rx_z" type="number" step="0.1" value="1.2" required />
+              </label>
+
+              <div class="section-divider field-span">
+                <span>Transmitter position</span>
+              </div>
+              <label class="field">
+                <span>TX X</span>
+                <input name="tx_x" type="number" step="0.1" value="4.0" required />
+              </label>
+              <label class="field">
+                <span>TX Y</span>
+                <input name="tx_y" type="number" step="0.1" value="4.0" required />
+              </label>
+              <label class="field">
+                <span>TX Z</span>
+                <input name="tx_z" type="number" step="0.1" value="1.8" required />
+              </label>
+
+              <div class="section-divider field-span">
+                <span>Radio settings</span>
+              </div>
+              <label class="field">
+                <span>Frequency MHz</span>
+                <input name="frequency_mhz" type="number" step="0.1" value="3500" required />
+              </label>
+              <label class="field">
+                <span>TX power dBm</span>
+                <input name="tx_power_dbm" type="number" step="0.1" value="20" required />
+              </label>
+            </div>
+
+            <div class="predictor-actions">
+              <label class="toggle-field">
+                <input id="auto-predict-toggle" type="checkbox" checked />
+                <span>Auto-predict on change</span>
+              </label>
+              <button type="submit" class="primary-button">Run prediction</button>
+            </div>
+          </form>
+
+          <section class="result-panel" aria-live="polite">
+            <div id="live-predict-status" class="status-line">
+              Ready. Edit any value to see a new estimate.
+            </div>
+          </section>
+        </article>
+
+        <article class="work-panel predictor-output-panel">
+          <div class="panel-heading">
+            <p class="panel-kicker">Prediction Output</p>
+            <h2>Instant signal estimate</h2>
+          </div>
+          <div id="predictor-result" class="predictor-result-shell" aria-live="polite">
+            <p class="placeholder-line">No prediction yet. Use the form on the left.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <datalist id="model-paths"></datalist>
+
+    <script src="{{ url_for('static', path='/predictor.js') }}" defer></script>
+  </body>
+</html>
