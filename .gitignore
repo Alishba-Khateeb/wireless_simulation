@@ -18,3 +18,6 @@ build/
 CData/
 data/generated/
 artifacts/
+Dataset_floor1/
+__pycache__/
+*.pyc
