@@ -87,6 +87,21 @@ class BaselinePredictRequest(BaseModel):
     tx_power_dbm: float = 20.0
 
 
+class HeatmapPredictRequest(BaseModel):
+    """Input for heatmap inference via the floor1 U-Net checkpoint."""
+
+    checkpoint_path: str = Field(..., min_length=1, description="Path to *.pt checkpoint produced by train_floor1.py")
+    ap1_x: float = Field(..., description="AP-1 world X coordinate in metres")
+    ap1_y: float = Field(..., description="AP-1 world Y coordinate in metres")
+    ap2_x: float = Field(..., description="AP-2 world X coordinate in metres")
+    ap2_y: float = Field(..., description="AP-2 world Y coordinate in metres")
+    floorplan_path: str | None = Field(
+        default=None,
+        description="Path to floorplan PNG.  Defaults to Dataset_floor1/foorplan1.png.",
+    )
+    device: Literal["auto", "cpu", "cuda"] = "auto"
+
+
 app = FastAPI(
     title="Wireless Simulation Studio",
     summary="Train and validate indoor wireless models from a browser-based FastAPI control room.",
@@ -420,6 +435,121 @@ def _baseline_predict_service(payload: BaselinePredictRequest) -> dict[str, Any]
     }
 
 
+# ---------------------------------------------------------------------------
+# Floor-1 coordinate constants (must match ingest_floor1_csv.py)
+# ---------------------------------------------------------------------------
+_FLOOR_W_M: float = 35.0
+_FLOOR_H_M: float = 35.0
+_GRID_COLS: int = 40
+_GRID_ROWS: int = 40
+_CELL_W: float = _FLOOR_W_M / _GRID_COLS
+_CELL_H: float = _FLOOR_H_M / _GRID_ROWS
+
+_DEFAULT_FLOORPLAN = PROJECT_ROOT / "Dataset_floor1" / "foorplan1.png"
+
+
+def _world_to_grid_rc(x_m: float, y_m: float) -> tuple[int, int]:
+    """Convert world (x, y) metres → (row, col) in the 40×40 grid."""
+    col = int(round(x_m / _CELL_W))
+    row = int(round((_FLOOR_H_M - y_m) / _CELL_H))
+    col = max(0, min(_GRID_COLS - 1, col))
+    row = max(0, min(_GRID_ROWS - 1, row))
+    return row, col
+
+
+def _make_ap_impulse_np(x_m: float, y_m: float):
+    """Return float32 (40,40) array with 1 at the AP cell."""
+    import numpy as np
+    imp = np.zeros((_GRID_ROWS, _GRID_COLS), dtype="float32")
+    r, c = _world_to_grid_rc(x_m, y_m)
+    imp[r, c] = 1.0
+    return imp
+
+
+def _load_wall_mask_np(png_path: Path):
+    """Load floorplan PNG and return float32 (40,40) wall mask (1=wall)."""
+    import numpy as np
+    try:
+        from PIL import Image
+        img = Image.open(png_path).convert("L")
+        img = img.resize((_GRID_COLS, _GRID_ROWS), Image.NEAREST)
+        arr = np.array(img, dtype="float32")
+        return (arr < 128).astype("float32")
+    except Exception:
+        # If Pillow or the file is unavailable, return a blank mask (all zeros)
+        return np.zeros((_GRID_ROWS, _GRID_COLS), dtype="float32")
+
+
+def _heatmap_predict_service(payload: HeatmapPredictRequest) -> dict[str, Any]:
+    """Run the floor1 U-Net on user-supplied AP coordinates."""
+    import numpy as np
+
+    checkpoint_path = _resolve_project_path(payload.checkpoint_path, must_exist=True)
+
+    # ── load checkpoint ──────────────────────────────────────────────────
+    resolved_device = resolve_torch_device(payload.device)
+    ckpt = torch.load(checkpoint_path, map_location=resolved_device, weights_only=False)
+
+    input_channels = ckpt.get("input_channels", 3)
+    base_channels  = ckpt.get("base_channels", 32)
+
+    from wireless_sim.models.unet import UNetRegressor
+    model = UNetRegressor(input_channels=input_channels, base_channels=base_channels)
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.to(resolved_device)
+    model.eval()
+
+    # ── build input tensor ───────────────────────────────────────────────
+    fp_path = (
+        _resolve_project_path(payload.floorplan_path, must_exist=True)
+        if payload.floorplan_path
+        else _DEFAULT_FLOORPLAN
+    )
+    wall_mask = _load_wall_mask_np(fp_path)                     # (40,40)
+    ap1_ch    = _make_ap_impulse_np(payload.ap1_x, payload.ap1_y)  # (40,40)
+    ap2_ch    = _make_ap_impulse_np(payload.ap2_x, payload.ap2_y)  # (40,40)
+
+    input_arr = np.stack([wall_mask, ap1_ch, ap2_ch], axis=0).astype("float32")  # (3,40,40)
+    input_tensor = torch.from_numpy(input_arr[None, ...]).to(resolved_device)   # (1,3,40,40)
+
+    # ── run model ────────────────────────────────────────────────────────
+    with torch.no_grad():
+        pred_norm = model(input_tensor).cpu().numpy()[0, 0]   # (40,40) in [0,1]
+
+    # ── denormalise to dBm ───────────────────────────────────────────────
+    norm_stats = ckpt.get("norm_stats")
+    if norm_stats and norm_stats.get("rssi_min") is not None:
+        rssi_min = float(norm_stats["rssi_min"])
+        rssi_max = float(norm_stats["rssi_max"])
+        pred_dbm = (pred_norm * (rssi_max - rssi_min) + rssi_min).astype("float32")
+    else:
+        # checkpoint was trained before the fix — fall back to raw [0,1]
+        rssi_min, rssi_max = 0.0, 1.0
+        pred_dbm = pred_norm
+
+    # ── AP pixel positions for the UI ────────────────────────────────────
+    ap1_row, ap1_col = _world_to_grid_rc(payload.ap1_x, payload.ap1_y)
+    ap2_row, ap2_col = _world_to_grid_rc(payload.ap2_x, payload.ap2_y)
+
+    return {
+        "task": "predict-heatmap",
+        "checkpoint_path": _to_relative(checkpoint_path),
+        "device": resolved_device,
+        "grid_rows": _GRID_ROWS,
+        "grid_cols": _GRID_COLS,
+        "floor_width_m": _FLOOR_W_M,
+        "floor_height_m": _FLOOR_H_M,
+        "rssi_min_dbm": rssi_min,
+        "rssi_max_dbm": rssi_max,
+        "heatmap_norm": pred_norm.tolist(),
+        "heatmap_dbm":  pred_dbm.tolist(),
+        "ap_markers": [
+            {"x_m": payload.ap1_x, "y_m": payload.ap1_y, "row": ap1_row, "col": ap1_col, "label": "AP1"},
+            {"x_m": payload.ap2_x, "y_m": payload.ap2_y, "row": ap2_row, "col": ap2_col, "label": "AP2"},
+        ],
+    }
+
+
 def _run_service(handler: Any, payload: Any) -> dict[str, Any]:
     try:
         return handler(payload)
@@ -444,6 +574,15 @@ def predictor(request: Request) -> HTMLResponse:
         request,
         "predictor.html",
         {"request": request, "title": "Live Predictor"},
+    )
+
+
+@app.get("/heatmap", response_class=HTMLResponse)
+def heatmap_page(request: Request) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request,
+        "heatmap.html",
+        {"request": request, "title": "Heatmap Predictor"},
     )
 
 
@@ -474,6 +613,11 @@ def api_train_cnn(payload: CnnTrainRequest) -> dict[str, Any]:
 @app.post("/api/predict/baseline")
 def api_predict_baseline(payload: BaselinePredictRequest) -> dict[str, Any]:
     return _run_service(_baseline_predict_service, payload)
+
+
+@app.post("/api/predict/heatmap")
+def api_predict_heatmap(payload: HeatmapPredictRequest) -> dict[str, Any]:
+    return _run_service(_heatmap_predict_service, payload)
 
 
 @app.get("/health")

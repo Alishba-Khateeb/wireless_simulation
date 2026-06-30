@@ -1,247 +1,212 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ title }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <nav class="top-nav" aria-label="Primary">
-      <a class="brand-mark" href="/">Wireless Simulation Studio</a>
-      <div class="nav-links">
-        <a class="nav-link is-active" href="/">Studio</a>
-        <a class="nav-link" href="/predictor">Live Predictor</a>
-      </div>
-    </nav>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}" />
+</head>
 
-    <header class="hero-shell">
-      <div class="hero-backdrop"></div>
-      <div class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">FastAPI Control Room</p>
-          <h1>Wireless Simulation Studio</h1>
-          <p class="hero-text">
-            Train baseline regressors, evaluate saved models, and run CNN experiments from one
-            accessible browser UI built for quick iteration instead of terminal spelunking.
-          </p>
-          <div class="hero-actions">
-            <a class="hero-link" href="#baseline-train-panel">Train baseline</a>
-            <a class="hero-link" href="#baseline-test-panel">Test model</a>
-            <a class="hero-link" href="#cnn-train-panel">Train CNN</a>
-            <a class="hero-link hero-link-strong" href="/predictor">Open live predictor</a>
-          </div>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <nav class="top-nav" aria-label="Primary">
+    <a class="brand-mark" href="/">Wireless Simulation Studio</a>
+    <div class="nav-links">
+      <a class="nav-link is-active" href="/">Studio</a>
+      <a class="nav-link" href="/predictor">Live Predictor</a>
+      <a class="nav-link" href="/heatmap">Heatmap Predictor</a>
+    </div>
+  </nav>
+
+  <header class="hero-shell">
+    <div class="hero-backdrop"></div>
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">FastAPI Control Room</p>
+        <h1>Wireless Simulation Studio</h1>
+        <p class="hero-text">
+          Train baseline regressors, evaluate saved models, and run CNN experiments from one
+          accessible browser UI built for quick iteration instead of terminal spelunking.
+        </p>
+        <div class="hero-actions">
+          <a class="hero-link" href="#baseline-train-panel">Train baseline</a>
+          <a class="hero-link" href="#baseline-test-panel">Test model</a>
+          <a class="hero-link" href="#cnn-train-panel">Train CNN</a>
+          <a class="hero-link" href="/predictor">Live predictor</a>
+          <a class="hero-link hero-link-strong" href="/heatmap">Open heatmap predictor</a>
         </div>
-
-        <aside class="runtime-panel" aria-labelledby="runtime-title">
-          <div class="panel-heading">
-            <p class="panel-kicker">Runtime</p>
-            <h2 id="runtime-title">GPU and environment health</h2>
-          </div>
-          <div id="runtime-summary" class="runtime-summary" aria-live="polite">
-            <p class="placeholder-line">Loading runtime diagnostics...</p>
-          </div>
-        </aside>
       </div>
-    </header>
 
-    <main id="main-content" class="main-layout">
-      <section class="library-grid" aria-label="Workspace catalog">
-        <article class="catalog-card">
-          <div class="panel-heading">
-            <p class="panel-kicker">Datasets</p>
-            <h2>Available roots</h2>
+      <aside class="runtime-panel" aria-labelledby="runtime-title">
+        <div class="panel-heading">
+          <p class="panel-kicker">Runtime</p>
+          <h2 id="runtime-title">GPU and environment health</h2>
+        </div>
+        <div id="runtime-summary" class="runtime-summary" aria-live="polite">
+          <p class="placeholder-line">Loading runtime diagnostics...</p>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+ 
+    <section class="workspace-grid">
+      <article class="work-panel" id="baseline-train-panel">
+        <div class="panel-heading">
+          <p class="panel-kicker">Baseline Lab</p>
+          <h2>Train a tabular regressor</h2>
+        </div>
+        <p class="panel-copy">
+          Best for quick sanity checks. Random Forest stays on CPU; XGBoost can still be useful
+          for stronger classical baselines.
+        </p>
+
+        <form id="baseline-train-form" class="studio-form">
+          <div class="field-grid">
+            <label class="field">
+              <span>Data root</span>
+              <input name="data_root" list="dataset-paths" value="data/client_dataset" required />
+            </label>
+            <label class="field">
+              <span>Model</span>
+              <select name="model">
+                <option value="random_forest">Random Forest</option>
+                <option value="xgboost">XGBoost</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Test size</span>
+              <input name="test_size" type="number" min="0.05" max="0.95" step="0.05" value="0.2" />
+            </label>
+            <label class="field">
+              <span>Split strategy</span>
+              <select name="split_strategy">
+                <option value="random">Random split</option>
+                <option value="by_environment">By environment</option>
+              </select>
+            </label>
+            <label class="field field-span">
+              <span>Model output</span>
+              <input name="model_out" value="artifacts/models/baseline.joblib" />
+            </label>
+            <label class="field">
+              <span>Predictions CSV</span>
+              <input name="predictions_out" value="artifacts/models/train_predictions.csv" />
+            </label>
+            <label class="field">
+              <span>Feature importance CSV</span>
+              <input name="feature_importance_out" value="artifacts/models/feature_importance.csv" />
+            </label>
           </div>
-          <div id="data-roots" class="catalog-list" aria-live="polite">
-            <p class="placeholder-line">Scanning project folders...</p>
+          <button type="submit" class="primary-button">Train baseline model</button>
+        </form>
+
+        <section class="result-panel" aria-live="polite">
+          <div id="baseline-train-status" class="status-line">Ready.</div>
+          <div id="baseline-train-result"></div>
+        </section>
+      </article>
+
+      <article class="work-panel" id="baseline-test-panel">
+        <div class="panel-heading">
+          <p class="panel-kicker">Validation</p>
+          <h2>Test a saved baseline model</h2>
+        </div>
+        <p class="panel-copy">
+          Point this at any valid environment folder and an existing `.joblib` artifact to get
+          metrics and a preview table instantly.
+        </p>
+
+        <form id="baseline-test-form" class="studio-form">
+          <div class="field-grid">
+            <label class="field">
+              <span>Data root</span>
+              <input name="data_root" list="dataset-paths" value="data/client_dataset" required />
+            </label>
+            <label class="field">
+              <span>Saved model</span>
+              <input name="model_path" list="model-paths" value="artifacts/models/baseline.joblib" required />
+            </label>
+            <label class="field field-span">
+              <span>Predictions CSV</span>
+              <input name="predictions_out" value="artifacts/models/eval_predictions.csv" />
+            </label>
           </div>
-        </article>
+          <button type="submit" class="primary-button">Evaluate model</button>
+        </form>
 
-        <article class="catalog-card">
-          <div class="panel-heading">
-            <p class="panel-kicker">Environments</p>
-            <h2>Ready to train</h2>
+        <section class="result-panel" aria-live="polite">
+          <div id="baseline-test-status" class="status-line">Ready.</div>
+          <div id="baseline-test-result"></div>
+        </section>
+      </article>
+
+      <article class="work-panel" id="cnn-train-panel">
+        <div class="panel-heading">
+          <p class="panel-kicker">Spatial Model</p>
+          <h2>Train the CNN heatmap model</h2>
+        </div>
+        <p class="panel-copy">
+          Device mode defaults to <strong>auto</strong>, which prefers CUDA when PyTorch can see
+          it. If CUDA is unavailable, the runtime panel above explains exactly why.
+        </p>
+
+        <form id="cnn-train-form" class="studio-form">
+          <div class="field-grid">
+            <label class="field">
+              <span>Data root</span>
+              <input name="data_root" list="dataset-paths" value="data/client_dataset" required />
+            </label>
+            <label class="field">
+              <span>Cell size</span>
+              <input name="cell_size" type="number" min="0.05" step="0.05" value="0.25" />
+            </label>
+            <label class="field">
+              <span>Epochs</span>
+              <input name="epochs" type="number" min="1" step="1" value="5" />
+            </label>
+            <label class="field">
+              <span>Batch size</span>
+              <input name="batch_size" type="number" min="1" step="1" value="1" />
+            </label>
+            <label class="field">
+              <span>Learning rate</span>
+              <input name="learning_rate" type="number" min="0.0001" step="0.0001" value="0.001" />
+            </label>
+            <label class="field">
+              <span>Base channels</span>
+              <input name="base_channels" type="number" min="8" step="8" value="32" />
+            </label>
+            <label class="field">
+              <span>Device mode</span>
+              <select name="device" id="cnn-device-select">
+                <option value="auto">Auto</option>
+                <option value="cpu">CPU</option>
+                <option value="cuda">CUDA</option>
+              </select>
+            </label>
+            <label class="field field-span">
+              <span>Checkpoint output</span>
+              <input name="checkpoint_out" value="artifacts/models/cnn.pt" />
+            </label>
           </div>
-          <div id="environment-list" class="catalog-list" aria-live="polite">
-            <p class="placeholder-line">Loading environment directories...</p>
-          </div>
-        </article>
+          <button type="submit" class="primary-button">Train CNN</button>
+        </form>
 
-        <article class="catalog-card">
-          <div class="panel-heading">
-            <p class="panel-kicker">Artifacts</p>
-            <h2>Saved models</h2>
-          </div>
-          <div id="artifact-list" class="catalog-list" aria-live="polite">
-            <p class="placeholder-line">Loading model artifacts...</p>
-          </div>
-        </article>
-      </section>
+        <section class="result-panel" aria-live="polite">
+          <div id="cnn-train-status" class="status-line">Ready.</div>
+          <div id="cnn-train-result"></div>
+        </section>
+      </article>
+    </section>
+  </main>
 
-      <section class="workspace-grid">
-        <article class="work-panel" id="baseline-train-panel">
-          <div class="panel-heading">
-            <p class="panel-kicker">Baseline Lab</p>
-            <h2>Train a tabular regressor</h2>
-          </div>
-          <p class="panel-copy">
-            Best for quick sanity checks. Random Forest stays on CPU; XGBoost can still be useful
-            for stronger classical baselines.
-          </p>
+  <datalist id="dataset-paths"></datalist>
+  <datalist id="model-paths"></datalist>
 
-          <form id="baseline-train-form" class="studio-form">
-            <div class="field-grid">
-              <label class="field">
-                <span>Data root</span>
-                <input name="data_root" list="dataset-paths" value="data/generated/sample_env" required />
-              </label>
-              <label class="field">
-                <span>Model</span>
-                <select name="model">
-                  <option value="random_forest">Random Forest</option>
-                  <option value="xgboost">XGBoost</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Test size</span>
-                <input name="test_size" type="number" min="0.05" max="0.95" step="0.05" value="0.2" />
-              </label>
-              <label class="field">
-                <span>Split strategy</span>
-                <select name="split_strategy">
-                  <option value="random">Random split</option>
-                  <option value="by_environment">By environment</option>
-                </select>
-              </label>
-              <label class="field field-span">
-                <span>Model output</span>
-                <input name="model_out" value="artifacts/models/baseline.joblib" />
-              </label>
-              <label class="field">
-                <span>Predictions CSV</span>
-                <input name="predictions_out" value="artifacts/models/train_predictions.csv" />
-              </label>
-              <label class="field">
-                <span>Feature importance CSV</span>
-                <input
-                  name="feature_importance_out"
-                  value="artifacts/models/feature_importance.csv"
-                />
-              </label>
-            </div>
-            <button type="submit" class="primary-button">Train baseline model</button>
-          </form>
+  <script src="{{ url_for('static', path='/app.js') }}" defer></script>
+</body>
 
-          <section class="result-panel" aria-live="polite">
-            <div id="baseline-train-status" class="status-line">Ready.</div>
-            <div id="baseline-train-result"></div>
-          </section>
-        </article>
-
-        <article class="work-panel" id="baseline-test-panel">
-          <div class="panel-heading">
-            <p class="panel-kicker">Validation</p>
-            <h2>Test a saved baseline model</h2>
-          </div>
-          <p class="panel-copy">
-            Point this at any valid environment folder and an existing `.joblib` artifact to get
-            metrics and a preview table instantly.
-          </p>
-
-          <form id="baseline-test-form" class="studio-form">
-            <div class="field-grid">
-              <label class="field">
-                <span>Data root</span>
-                <input name="data_root" list="dataset-paths" value="data/generated/sample_env" required />
-              </label>
-              <label class="field">
-                <span>Saved model</span>
-                <input
-                  name="model_path"
-                  list="model-paths"
-                  value="artifacts/models/baseline.joblib"
-                  required
-                />
-              </label>
-              <label class="field field-span">
-                <span>Predictions CSV</span>
-                <input name="predictions_out" value="artifacts/models/eval_predictions.csv" />
-              </label>
-            </div>
-            <button type="submit" class="primary-button">Evaluate model</button>
-          </form>
-
-          <section class="result-panel" aria-live="polite">
-            <div id="baseline-test-status" class="status-line">Ready.</div>
-            <div id="baseline-test-result"></div>
-          </section>
-        </article>
-
-        <article class="work-panel" id="cnn-train-panel">
-          <div class="panel-heading">
-            <p class="panel-kicker">Spatial Model</p>
-            <h2>Train the CNN heatmap model</h2>
-          </div>
-          <p class="panel-copy">
-            Device mode defaults to <strong>auto</strong>, which prefers CUDA when PyTorch can see
-            it. If CUDA is unavailable, the runtime panel above explains exactly why.
-          </p>
-
-          <form id="cnn-train-form" class="studio-form">
-            <div class="field-grid">
-              <label class="field">
-                <span>Data root</span>
-                <input name="data_root" list="dataset-paths" value="data/generated/sample_env" required />
-              </label>
-              <label class="field">
-                <span>Cell size</span>
-                <input name="cell_size" type="number" min="0.05" step="0.05" value="0.25" />
-              </label>
-              <label class="field">
-                <span>Epochs</span>
-                <input name="epochs" type="number" min="1" step="1" value="5" />
-              </label>
-              <label class="field">
-                <span>Batch size</span>
-                <input name="batch_size" type="number" min="1" step="1" value="1" />
-              </label>
-              <label class="field">
-                <span>Learning rate</span>
-                <input name="learning_rate" type="number" min="0.0001" step="0.0001" value="0.001" />
-              </label>
-              <label class="field">
-                <span>Base channels</span>
-                <input name="base_channels" type="number" min="8" step="8" value="32" />
-              </label>
-              <label class="field">
-                <span>Device mode</span>
-                <select name="device" id="cnn-device-select">
-                  <option value="auto">Auto</option>
-                  <option value="cpu">CPU</option>
-                  <option value="cuda">CUDA</option>
-                </select>
-              </label>
-              <label class="field field-span">
-                <span>Checkpoint output</span>
-                <input name="checkpoint_out" value="artifacts/models/cnn.pt" />
-              </label>
-            </div>
-            <button type="submit" class="primary-button">Train CNN</button>
-          </form>
-
-          <section class="result-panel" aria-live="polite">
-            <div id="cnn-train-status" class="status-line">Ready.</div>
-            <div id="cnn-train-result"></div>
-          </section>
-        </article>
-      </section>
-    </main>
-
-    <datalist id="dataset-paths"></datalist>
-    <datalist id="model-paths"></datalist>
-
-    <script src="{{ url_for('static', path='/app.js') }}" defer></script>
-  </body>
 </html>

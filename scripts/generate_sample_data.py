@@ -68,7 +68,7 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("data/generated/sample_env"),
+        default=Path("data/client_dataset"),
         help="Directory where synthetic CSV files should be written.",
     )
     args = parser.parse_args()

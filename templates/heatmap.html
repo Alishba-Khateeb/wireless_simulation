@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/app.css') }}" />
+    <style>
+      /* ── Heatmap-specific layout ───────────────────────────────── */
+      .heatmap-layout{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;align-items:start;}
+      .heatmap-canvas-wrap{position:relative;background:#0a0e1a;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:.75rem;}
+      #heatmap-canvas{display:block;image-rendering:pixelated;border-radius:6px;width:100%;max-width:480px;aspect-ratio:1;}
+      .heatmap-placeholder{color:#6b7280;font-size:.875rem;padding:3rem 0;text-align:center;}
+      /* legend */
+      .legend-wrap{width:100%;max-width:480px;}
+      .legend-bar{height:14px;border-radius:4px;background:linear-gradient(to right,#0d47a1,#1565c0,#00897b,#43a047,#fdd835,#fb8c00,#e53935);}
+      .legend-labels{display:flex;justify-content:space-between;font-size:.72rem;color:#9ca3af;margin-top:.2rem;}
+      /* AP badge row */
+      .ap-badges{display:flex;gap:.6rem;flex-wrap:wrap;}
+      .ap-badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:600;padding:.25rem .6rem;border-radius:999px;}
+      .ap-badge.ap1{background:#1e3a8a;color:#93c5fd;}
+      .ap-badge.ap2{background:#1e3a5a;color:#67e8f9;}
+      /* quality badge */
+      .quality-badge{display:inline-block;padding:.3rem .8rem;border-radius:999px;font-weight:700;font-size:.85rem;margin-top:.25rem;}
+      .q-excellent{background:#14532d;color:#86efac;}
+      .q-good{background:#1e3a8a;color:#93c5fd;}
+      .q-fair{background:#713f12;color:#fde68a;}
+      .q-weak{background:#7c2d12;color:#fdba74;}
+      .q-poor{background:#450a0a;color:#fca5a5;}
+      /* stats row */
+      .stat-row{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.5rem;}
+      .stat-chip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:.4rem .8rem;font-size:.8rem;}
+      .stat-chip span{color:#9ca3af;margin-right:.25rem;}
+      /* form tweaks */
+      .coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <nav class="top-nav" aria-label="Primary">
+      <a class="brand-mark" href="/">Wireless Simulation Studio</a>
+      <div class="nav-links">
+        <a class="nav-link" href="/">Studio</a>
+        <a class="nav-link" href="/predictor">Live Predictor</a>
+        <a class="nav-link is-active" href="/heatmap">Heatmap Predictor</a>
+      </div>
+    </nav>
+
+    <header class="hero-shell hero-shell-compact">
+      <div class="hero-backdrop"></div>
+      <div class="hero hero-predictor">
+        <div class="hero-copy">
+          <p class="eyebrow">Spatial Inference</p>
+          <h1 class="predictor-title">RSRP Heatmap Predictor</h1>
+          <p class="hero-text">
+            Place two access points anywhere on the 35 × 35 m floor, then
+            run the trained U-Net to instantly see a full 40 × 40 cell RSRP heatmap.
+          </p>
+          <div class="hero-actions">
+            <a class="hero-link hero-link-strong" href="/">Back to studio</a>
+          </div>
+        </div>
+        <aside class="runtime-panel predictor-runtime" aria-labelledby="hm-runtime-title">
+          <div class="panel-heading">
+            <p class="panel-kicker">Inference Runtime</p>
+            <h2 id="hm-runtime-title">Model and device context</h2>
+          </div>
+          <div id="hm-runtime-summary" class="runtime-summary" aria-live="polite">
+            <p class="placeholder-line">Loading runtime diagnostics...</p>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-layout predictor-layout">
+      <section class="predictor-grid heatmap-layout">
+
+        <!-- ── Left column: form ───────────────────────────────────── -->
+        <article class="work-panel predictor-form-panel">
+          <div class="panel-heading">
+            <p class="panel-kicker">AP Configuration</p>
+            <h2>Set access point coordinates</h2>
+          </div>
+          <p class="panel-copy">
+            Coordinates are in metres. The floor is 35 × 35 m; AP positions
+            must be within [0, 35] on both axes.
+          </p>
+
+          <form id="heatmap-form" class="studio-form" novalidate>
+            <div class="field-grid">
+              <!-- checkpoint -->
+              <label class="field field-span">
+                <span>Checkpoint (.pt)</span>
+                <input
+                  id="hm-checkpoint"
+                  name="checkpoint_path"
+                  value="artifacts/floor1_unet.pt"
+                  required
+                  placeholder="artifacts/floor1_unet.pt"
+                />
+              </label>
+
+              <!-- AP 1 -->
+              <div class="section-divider field-span"><span>Access Point 1</span></div>
+              <div class="coord-grid field-span">
+                <label class="field">
+                  <span>AP1 X (m)</span>
+                  <input id="hm-ap1x" name="ap1_x" type="number" step="0.5" min="0" max="35" value="9.0" required />
+                </label>
+                <label class="field">
+                  <span>AP1 Y (m)</span>
+                  <input id="hm-ap1y" name="ap1_y" type="number" step="0.5" min="0" max="35" value="5.0" required />
+                </label>
+              </div>
+
+              <!-- AP 2 -->
+              <div class="section-divider field-span"><span>Access Point 2</span></div>
+              <div class="coord-grid field-span">
+                <label class="field">
+                  <span>AP2 X (m)</span>
+                  <input id="hm-ap2x" name="ap2_x" type="number" step="0.5" min="0" max="35" value="22.0" required />
+                </label>
+                <label class="field">
+                  <span>AP2 Y (m)</span>
+                  <input id="hm-ap2y" name="ap2_y" type="number" step="0.5" min="0" max="35" value="10.0" required />
+                </label>
+              </div>
+
+              <!-- optional floorplan -->
+              <label class="field field-span">
+                <span>Floorplan PNG (optional)</span>
+                <input
+                  id="hm-floorplan"
+                  name="floorplan_path"
+                  placeholder="Dataset_floor1/foorplan1.png (default)"
+                />
+              </label>
+
+              <!-- device -->
+              <label class="field field-span">
+                <span>Device</span>
+                <select name="device" id="hm-device">
+                  <option value="auto">Auto (prefer CUDA)</option>
+                  <option value="cpu">CPU</option>
+                  <option value="cuda">CUDA</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="predictor-actions" style="margin-top:.75rem;">
+              <button type="submit" class="primary-button" id="hm-submit-btn">Generate Heatmap</button>
+            </div>
+          </form>
+
+          <!-- status / error -->
+          <section class="result-panel" aria-live="polite" style="margin-top:1rem;">
+            <div id="hm-status" class="status-line">Ready. Configure AP coordinates and click Generate.</div>
+          </section>
+
+          <!-- stats -->
+          <div id="hm-stats" style="display:none;margin-top:1rem;">
+            <div class="ap-badges">
+              <span class="ap-badge ap1" id="hm-ap1-badge">AP1</span>
+              <span class="ap-badge ap2" id="hm-ap2-badge">AP2</span>
+            </div>
+            <div class="stat-row" id="hm-stat-row"></div>
+            <div id="hm-quality-badge" style="margin-top:.5rem;"></div>
+          </div>
+        </article>
+
+        <!-- ── Right column: canvas ────────────────────────────────── -->
+        <article class="work-panel" style="padding:1.25rem;">
+          <div class="panel-heading">
+            <p class="panel-kicker">RSRP Heatmap</p>
+            <h2>Predicted signal strength (dBm)</h2>
+          </div>
+
+          <div class="heatmap-canvas-wrap">
+            <canvas id="heatmap-canvas" width="40" height="40" aria-label="RSRP heatmap grid"></canvas>
+            <div id="hm-canvas-placeholder" class="heatmap-placeholder">
+              Heatmap will appear here after inference.
+            </div>
+
+            <div class="legend-wrap" id="hm-legend" style="display:none;">
+              <div class="legend-bar"></div>
+              <div class="legend-labels">
+                <span id="hm-legend-min">–130 dBm</span>
+                <span>Weak ← → Strong</span>
+                <span id="hm-legend-max">–60 dBm</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', path='/heatmap.js') }}" defer></script>
+    <script defer>
+      // populate runtime panel (reuse the /api/status endpoint)
+      async function loadRuntime() {
+        try {
+          const r = await fetch("/api/status");
+          const d = await r.json();
+          const rt = d.runtime;
+          document.getElementById("hm-runtime-summary").innerHTML = `
+            <p><strong>Python</strong> ${rt.python_version} &nbsp;·&nbsp; <strong>PyTorch</strong> ${rt.torch_version}</p>
+            <p><strong>CUDA available</strong>: ${rt.torch_cuda_available ? "Yes ✓" : "No ✗"}</p>
+            <p style="font-size:.8rem;color:#9ca3af;">${rt.cuda_note}</p>
+          `;
+        } catch {
+          document.getElementById("hm-runtime-summary").textContent = "Could not load runtime info.";
+        }
+      }
+      loadRuntime();
+    </script>
+  </body>
+</html>

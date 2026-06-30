@@ -249,6 +249,11 @@ def main() -> None:
             "train_metrics":     train_metrics,
             "val_metrics":       val_metrics,
             "config":            vars(args),
+            # norm_stats are needed at inference time to convert [0,1] → dBm
+            "norm_stats": {
+                "rssi_min": norm_stats.rssi_min,
+                "rssi_max": norm_stats.rssi_max,
+            } if norm_stats is not None else None,
         },
         args.output,
     )
