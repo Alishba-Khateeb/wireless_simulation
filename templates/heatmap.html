@@ -126,14 +126,15 @@
                 />
               </label>
 
+              <!-- FIXED: Changed default checkpoint path to match training script output -->
               <label class="field field-span">
                 <span>U-Net checkpoint (.pt)</span>
                 <input
                   id="hm-model"
                   name="checkpoint_path"
-                  value="artifacts/models/unet_floor1.pt"
+                  value="unet_floor1.pt"
                   required
-                  placeholder="artifacts/models/unet_floor1.pt"
+                  placeholder="unet_floor1.pt"
                 />
               </label>
 
@@ -207,7 +208,7 @@
 
           <div class="heatmap-canvas-wrap heatmap-panel-grid">
             <div class="heatmap-visual-wrap">
-              <canvas id="heatmap-canvas" width="40" height="40" aria-label="RSRP heatmap grid"></canvas>
+              <canvas id="heatmap-canvas" width="400" height="400" aria-label="RSRP heatmap grid"></canvas>
               <div id="hm-canvas-placeholder" class="heatmap-placeholder">
                 Heatmap will appear here after inference.
               </div>

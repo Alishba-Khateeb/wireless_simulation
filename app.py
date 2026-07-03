@@ -41,7 +41,7 @@ class Floor1UnetTrainRequest(BaseModel):
     checkpoint_out: str | None = None
 
 class Floor1UnetPredictRequest(BaseModel):
-    checkpoint_path: str = Field(default="unet_floor1.pt", min_length=1)
+    checkpoint_path: str = Field(default="artifacts/models/unet_floor1.pt", min_length=1)
     dataset_root: str = Field(default="Dataset_floor1", min_length=1)
     coords_dirname: str = Field(default="AP_Coordinates", min_length=1)
     rssi_dirname: str = Field(default="RSSI_Matrices", min_length=1)
@@ -234,12 +234,21 @@ def _floor1_unet_train_service(payload: Floor1UnetTrainRequest) -> dict[str, Any
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "title": "Simulation Studio"})
+    # FIX: Pass `request` as the first argument, and remove it from the context dict
+    return templates.TemplateResponse(
+        request, 
+        "index.html", 
+        {"title": "Simulation Studio"}
+    )
 
 @app.get("/heatmap", response_class=HTMLResponse)
 def heatmap_page(request: Request):
-    return templates.TemplateResponse("heatmap.html", {"request": request, "title": "Heatmap Predictor"})
-
+    # FIX: Pass `request` as the first argument, and remove it from the context dict
+    return templates.TemplateResponse(
+        request, 
+        "heatmap.html", 
+        {"title": "Heatmap Predictor"}
+    )
 @app.post("/api/train/floor1/unet")
 def api_train_unet(payload: Floor1UnetTrainRequest):
     try: return _floor1_unet_train_service(payload)

@@ -1,275 +1,230 @@
-/**
- * heatmap.js — Canvas-based RSRP heatmap renderer for /heatmap
- *
- * Reads the 40×40 heatmap_dbm grid returned by POST /api/predict/heatmap
- * and renders it as a colour-mapped image with AP marker overlays.
- */
+// static/heatmap.js
 
-"use strict";
-
-// ── Colour map: blue (weak) → cyan → green → yellow → red (strong) ──────────
-// Each stop is [normalised_value, [r, g, b]]
-const COLOUR_STOPS = [
-    [0.00, [13, 71, 161]],   // deep blue
-    [0.25, [21, 101, 192]],   // mid blue
-    [0.45, [0, 137, 132]],   // teal
-    [0.60, [67, 160, 71]],   // green
-    [0.75, [253, 216, 53]],   // yellow
-    [0.88, [251, 140, 0]],   // orange
-    [1.00, [229, 57, 53]],   // red
-];
-
-/**
- * Map a normalised value [0, 1] to an [r, g, b] colour via the colour stops.
- */
-function colourMap(t) {
-    t = Math.max(0, Math.min(1, t));
-    for (let i = 1; i < COLOUR_STOPS.length; i++) {
-        const [t0, c0] = COLOUR_STOPS[i - 1];
-        const [t1, c1] = COLOUR_STOPS[i];
-        if (t <= t1) {
-            const f = (t - t0) / (t1 - t0);
-            return [
-                Math.round(c0[0] + f * (c1[0] - c0[0])),
-                Math.round(c0[1] + f * (c1[1] - c0[1])),
-                Math.round(c0[2] + f * (c1[2] - c0[2])),
-            ];
-        }
-    }
-    return COLOUR_STOPS[COLOUR_STOPS.length - 1][1];
-}
-
-/**
- * Draw the 40×40 heatmap_dbm on the given canvas element.
- *
- * @param {HTMLCanvasElement} canvas
- * @param {number[][]} grid   40 rows × 40 cols of dBm values
- * @param {number} dbmMin     colour-scale minimum (maps to blue)
- * @param {number} dbmMax     colour-scale maximum (maps to red)
- * @param {Array}  apMarkers  [{row, col, label}, ...]
- */
-function renderHeatmap(canvas, grid, dbmMin, dbmMax, apMarkers, wallMask, wallSegments) {
-    const rows = grid.length;
-    const cols = grid[0].length;
-    const displayScale = 12;
-    const displayWidth = cols * displayScale;
-    const displayHeight = rows * displayScale;
-
-    canvas.width = displayWidth;
-    canvas.height = displayHeight;
-
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = false;
-    ctx.webkitImageSmoothingEnabled = false;
-    ctx.mozImageSmoothingEnabled = false;
-    ctx.msImageSmoothingEnabled = false;
-
-    const offscreen = document.createElement("canvas");
-    offscreen.width = cols;
-    offscreen.height = rows;
-    const offCtx = offscreen.getContext("2d");
-    offCtx.imageSmoothingEnabled = false;
-    offCtx.webkitImageSmoothingEnabled = false;
-    offCtx.mozImageSmoothingEnabled = false;
-    offCtx.msImageSmoothingEnabled = false;
-
-    const imageData = offCtx.createImageData(cols, rows);
-    const data = imageData.data;
-    const span = dbmMax - dbmMin || 1;
-
-    for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-            const t = (grid[r][c] - dbmMin) / span;
-            const [R, G, B] = colourMap(t);
-            const idx = (r * cols + c) * 4;
-            data[idx] = R;
-            data[idx + 1] = G;
-            data[idx + 2] = B;
-            data[idx + 3] = 255;
-        }
-    }
-    offCtx.putImageData(imageData, 0, 0);
-    ctx.clearRect(0, 0, displayWidth, displayHeight);
-    ctx.drawImage(offscreen, 0, 0, displayWidth, displayHeight);
-
-    const dataScale = (cols - 1) / 35.0;
-    const pixelScale = dataScale * displayScale;
-
-    if (Array.isArray(wallSegments) && wallSegments.length > 0) {
-        ctx.strokeStyle = "#000000";
-        ctx.lineWidth = 1.1;
-        ctx.lineCap = "butt";
-        ctx.lineJoin = "miter";
-        ctx.beginPath();
-        wallSegments.forEach(([x1, y1, x2, y2]) => {
-            const px1 = x1 * pixelScale;
-            const py1 = (35.0 - y1) * pixelScale;
-            const px2 = x2 * pixelScale;
-            const py2 = (35.0 - y2) * pixelScale;
-            ctx.moveTo(px1, py1);
-            ctx.lineTo(px2, py2);
-        });
-        ctx.stroke();
-    } else if (wallMask && wallMask.length === rows) {
-        ctx.fillStyle = "rgba(0,0,0,0.9)";
-        for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-                if (wallMask[r][c] > 0.5) {
-                    ctx.fillRect(c * displayScale, r * displayScale, displayScale, displayScale);
-                }
-            }
-        }
-    }
-
-    apMarkers.forEach(({ row, col, label }) => {
-        const cx = (col + 0.5) * displayScale;
-        const cy = (row + 0.5) * displayScale;
-        const outerR = displayScale * 0.15;
-        const innerR = displayScale * 0.08;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, outerR, 0, 2 * Math.PI);
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
-        ctx.fillStyle = "rgba(0,0,0,0.85)";
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `bold ${Math.max(10, displayScale * 0.18)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(label, cx, cy - displayScale * 0.18);
-    });
-}
-
-function buildColorbarBackground() {
-    return `linear-gradient(to top, ${COLOUR_STOPS.map(([t, c]) => `rgb(${c.join(",")})`).join(", ")})`;
-}
-
-// ── Signal quality helper ────────────────────────────────────────────────────
-function signalQuality(meanDbm) {
-    if (meanDbm >= -75) return { label: "Excellent", cls: "q-excellent", desc: "Strong indoor coverage." };
-    if (meanDbm >= -90) return { label: "Good", cls: "q-good", desc: "Healthy signal for most needs." };
-    if (meanDbm >= -105) return { label: "Fair", cls: "q-fair", desc: "Usable, but sensitive to walls." };
-    if (meanDbm >= -120) return { label: "Weak", cls: "q-weak", desc: "Connection may be unstable." };
-    return { label: "Poor", cls: "q-poor", desc: "Coverage likely unreliable." };
-}
-
-// ── Main form handler ────────────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("heatmap-form");
-    const canvas = document.getElementById("heatmap-canvas");
-    const placeholder = document.getElementById("hm-canvas-placeholder");
-    const legend = document.getElementById("hm-legend");
-    const statusEl = document.getElementById("hm-status");
-    const statsEl = document.getElementById("hm-stats");
-    const statRow = document.getElementById("hm-stat-row");
-    const qBadge = document.getElementById("hm-quality-badge");
-    const ap1Badge = document.getElementById("hm-ap1-badge");
-    const ap2Badge = document.getElementById("hm-ap2-badge");
-    const legendMin = document.getElementById("hm-legend-min");
-    const legendMax = document.getElementById("hm-legend-max");
-    const submitBtn = document.getElementById("hm-submit-btn");
+  const form = document.getElementById("heatmap-form");
+  const canvas = document.getElementById("heatmap-canvas");
+  const ctx = canvas.getContext("2d");
+  const statusEl = document.getElementById("hm-status");
+  const statsEl = document.getElementById("hm-stats");
+  const placeholder = document.getElementById("hm-canvas-placeholder");
+  const legendEl = document.getElementById("hm-legend");
+  const legendMax = document.getElementById("hm-legend-max");
+  const legendMin = document.getElementById("hm-legend-min");
+  const statRow = document.getElementById("hm-stat-row");
+  const qualityBadge = document.getElementById("hm-quality-badge");
+  const submitBtn = document.getElementById("hm-submit-btn");
 
-    form.addEventListener("submit", async (evt) => {
-        evt.preventDefault();
+  // Set canvas internal resolution to 400x400
+  canvas.width = 400;
+  canvas.height = 400;
 
-        submitBtn.disabled = true;
-        statusEl.textContent = "Running inference…";
-        statusEl.style.color = "#93c5fd";
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(form);
+    const payload = {
+      dataset_root: formData.get("dataset_root"),
+      coords_dirname: formData.get("coords_dirname"),
+      rssi_dirname: formData.get("rssi_dirname"),
+      checkpoint_path: formData.get("checkpoint_path"),
+      device: formData.get("device"),
+      ap1_x: parseFloat(formData.get("ap1_x")),
+      ap1_y: parseFloat(formData.get("ap1_y")),
+      ap2_x: parseFloat(formData.get("ap2_x")),
+      ap2_y: parseFloat(formData.get("ap2_y")),
+    };
 
-        const fd = new FormData(form);
-        const body = {
-            checkpoint_path: fd.get("checkpoint_path"),
-            dataset_root: fd.get("dataset_root"),
-            coords_dirname: fd.get("coords_dirname"),
-            rssi_dirname: fd.get("rssi_dirname"),
-            device: fd.get("device") || "auto",
-            ap1_x: parseFloat(fd.get("ap1_x")),
-            ap1_y: parseFloat(fd.get("ap1_y")),
-            ap2_x: parseFloat(fd.get("ap2_x")),
-            ap2_y: parseFloat(fd.get("ap2_y")),
-        };
+    if (isNaN(payload.ap1_x) || isNaN(payload.ap1_y) || 
+        isNaN(payload.ap2_x) || isNaN(payload.ap2_y)) {
+      statusEl.textContent = "❌ Please enter valid numeric coordinates.";
+      statusEl.style.color = "#ef4444";
+      return;
+    }
 
-        try {
-            const resp = await fetch("/api/predict/floor1/unet", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-            });
+    statusEl.textContent = "⏳ Running inference...";
+    statusEl.style.color = "#fbbf24";
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Generating...";
 
-            if (!resp.ok) {
-                const err = await resp.json().catch(() => ({ detail: resp.statusText }));
-                throw new Error(err.detail || resp.statusText);
-            }
+    try {
+      const response = await fetch("/api/predict/floor1/unet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-            const data = await resp.json();
-            const grid = data.heatmap_dbm;
-            const dMin = data.rssi_min_dbm;
-            const dMax = data.rssi_max_dbm;
-            const wallMask = data.wall_mask;
-            const wallSegments = data.wall_segments;
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || `HTTP ${response.status}`);
+      }
 
-            // if the server did not provide grid coordinates, derive them from world coords
-            const apMarkers = data.ap_markers.map(marker => {
-                if (marker.row != null && marker.col != null) {
-                    return marker;
-                }
-                const cols = canvas.width || 40;
-                const rows = canvas.height || 40;
-                const x = marker.x_m;
-                const y = marker.y_m;
-                const col = Math.round(Math.max(0, Math.min(cols - 1, (x / 35) * (cols - 1))));
-                const row = Math.round(Math.max(0, Math.min(rows - 1, ((35 - y) / 35) * (rows - 1))));
-                return { ...marker, row, col };
-            });
+      const data = await response.json();
+      
+      // DEBUG: Check what the backend actually returned
+      console.log("API Response Dimensions:", data.heatmap_dbm.length, "x", data.heatmap_dbm[0].length);
+      console.log("Sample Values:", data.heatmap_dbm[0].slice(0, 5));
 
-            // render canvas
-            placeholder.style.display = "none";
-            canvas.style.display = "block";
-            legend.style.display = "flex";
-            renderHeatmap(canvas, grid, dMin, dMax, apMarkers, wallMask, wallSegments);
-            document.getElementById("hm-colorbar").style.background = buildColorbarBackground();
+      renderHeatmap(data);
+      
+      statusEl.textContent = "✓ Heatmap generated successfully!";
+      statusEl.style.color = "#10b981";
+    } catch (err) {
+      statusEl.textContent = `❌ Error: ${err.message}`;
+      statusEl.style.color = "#ef4444";
+      console.error("Prediction error:", err);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Generate Heatmap";
+    }
+  });
 
-            // legend labels
-            legendMin.textContent = `${dMax.toFixed(1)} dBm`;
-            legendMax.textContent = `${dMin.toFixed(1)} dBm`;
+  function renderHeatmap(data) {
+    const heatmap = data.heatmap_dbm;
+    const walls = data.wall_mask;
+    const rows = heatmap.length;
+    const cols = heatmap[0].length;
 
-            // compute mean dBm for quality badge
-            let sum = 0, count = 0;
-            grid.forEach(row => row.forEach(v => { sum += v; count++; }));
-            const meanDbm = sum / count;
+    placeholder.style.display = "none";
+    canvas.style.display = "block";
+    legendEl.style.display = "flex";
+    statsEl.style.display = "block";
 
-            // AP badges
-            const ap1 = data.ap_markers[0];
-            const ap2 = data.ap_markers[1];
-            ap1Badge.textContent = `AP1  (${ap1.x_m.toFixed(1)}, ${ap1.y_m.toFixed(1)}) m`;
-            ap2Badge.textContent = `AP2  (${ap2.x_m.toFixed(1)}, ${ap2.y_m.toFixed(1)}) m`;
+    // 1. Find min/max for color scaling
+    let minVal = Infinity, maxVal = -Infinity;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const val = heatmap[r][c];
+        if (val < minVal) minVal = val;
+        if (val > maxVal) maxVal = val;
+      }
+    }
 
-            // stat chips
-            statRow.innerHTML = `
-        <div class="stat-chip"><span>Mean RSRP</span>${meanDbm.toFixed(1)} dBm</div>
-        <div class="stat-chip"><span>Min</span>${dMin.toFixed(1)} dBm</div>
-        <div class="stat-chip"><span>Max</span>${dMax.toFixed(1)} dBm</div>
-        <div class="stat-chip"><span>Model</span>${data.model_path ? data.model_path.split("/").pop() : "floor1_unet.pt"}</div>
-      `;
+    // CRITICAL FIX: Prevent division by zero if model outputs constant values
+    if (minVal === maxVal) {
+      console.warn("Model outputting constant values! Forcing color range.");
+      maxVal = minVal + 1; 
+    }
 
-            // quality badge
-            const q = signalQuality(meanDbm);
-            qBadge.innerHTML = `<span class="quality-badge ${q.cls}">${q.label}</span><span style="font-size:.8rem;color:#9ca3af;margin-left:.5rem;">${q.desc}</span>`;
+    legendMax.textContent = `${maxVal.toFixed(1)} dBm`;
+    legendMin.textContent = `${minVal.toFixed(1)} dBm`;
 
-            statsEl.style.display = "block";
-            statusEl.textContent = `✓ Heatmap generated for AP1 (${ap1.x_m},${ap1.y_m}) · AP2 (${ap2.x_m},${ap2.y_m})`;
-            statusEl.style.color = "#86efac";
-
-        } catch (err) {
-            statusEl.textContent = `Error: ${err.message}`;
-            statusEl.style.color = "#fca5a5";
-        } finally {
-            submitBtn.disabled = false;
+    // 2. Render raw data to ImageData
+    const rawImageData = ctx.createImageData(cols, rows);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = (r * cols + c) * 4;
+        
+        if (walls[r][c] > 0.5) {
+          // Wall: dark gray
+          rawImageData.data[idx] = 30;
+          rawImageData.data[idx + 1] = 30;
+          rawImageData.data[idx + 2] = 30;
+          rawImageData.data[idx + 3] = 255;
+        } else {
+          // Signal: vibrant jet colormap
+          const val = heatmap[r][c];
+          const color = signalToColor(val, minVal, maxVal);
+          rawImageData.data[idx] = color.r;
+          rawImageData.data[idx + 1] = color.g;
+          rawImageData.data[idx + 2] = color.b;
+          rawImageData.data[idx + 3] = 255;
         }
+      }
+    }
+
+    // 3. Smart Scaling: Handle both 40x40 (raw) and 400x400 (smoothed) backends
+    if (rows === 40 && cols === 40) {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 40;
+      tempCanvas.height = 40;
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCtx.putImageData(rawImageData, 0, 0);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tempCanvas, 0, 0, canvas.width, canvas.height);
+    } else {
+      ctx.putImageData(rawImageData, 0, 0);
+    }
+
+    // 4. Draw AP markers
+    data.ap_markers.forEach((ap) => {
+      ctx.beginPath();
+      ctx.arc(ap.col, ap.row, 6, 0, 2 * Math.PI);
+      ctx.fillStyle = ap.label === "AP1" ? "#3b82f6" : "#06b6d4";
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
     });
+
+    updateStats(heatmap, minVal, maxVal, data.ap_markers);
+  }
+
+  function signalToColor(dbm, min, max) {
+    const normalized = (dbm - min) / (max - min);
+    
+    // Standard Jet Colormap (Guaranteed vibrant colors)
+    let r, g, b;
+    if (normalized < 0.125) {
+      r = 0; g = 0; b = 0.5 + normalized * 4;
+    } else if (normalized < 0.375) {
+      r = 0; g = (normalized - 0.125) * 4; b = 1;
+    } else if (normalized < 0.625) {
+      r = (normalized - 0.375) * 4; g = 1; b = 1 - (normalized - 0.375) * 4;
+    } else if (normalized < 0.875) {
+      r = 1; g = 1 - (normalized - 0.625) * 4; b = 0;
+    } else {
+      r = 1 - (normalized - 0.875) * 4; g = 0; b = 0;
+    }
+    
+    return {
+      r: Math.floor(r * 255),
+      g: Math.floor(g * 255),
+      b: Math.floor(b * 255)
+    };
+  }
+
+  function updateStats(heatmap, min, max, apMarkers) {
+    let sum = 0, count = 0;
+    for (let r = 0; r < heatmap.length; r++) {
+      for (let c = 0; c < heatmap[0].length; c++) {
+        sum += heatmap[r][c];
+        count++;
+      }
+    }
+    const avg = sum / count;
+
+    document.getElementById("hm-ap1-badge").textContent = 
+      `AP1: (${apMarkers[0].x_m.toFixed(1)}m, ${apMarkers[0].y_m.toFixed(1)}m)`;
+    document.getElementById("hm-ap2-badge").textContent = 
+      `AP2: (${apMarkers[1].x_m.toFixed(1)}m, ${apMarkers[1].y_m.toFixed(1)}m)`;
+
+    statRow.innerHTML = `
+      <div class="stat-chip"><span>Avg:</span>${avg.toFixed(1)} dBm</div>
+      <div class="stat-chip"><span>Min:</span>${min.toFixed(1)} dBm</div>
+      <div class="stat-chip"><span>Max:</span>${max.toFixed(1)} dBm</div>
+    `;
+
+    let quality, qualityClass;
+    if (avg >= -65) {
+      quality = "Excellent";
+      qualityClass = "q-excellent";
+    } else if (avg >= -75) {
+      quality = "Good";
+      qualityClass = "q-good";
+    } else if (avg >= -85) {
+      quality = "Fair";
+      qualityClass = "q-fair";
+    } else if (avg >= -95) {
+      quality = "Weak";
+      qualityClass = "q-weak";
+    } else {
+      quality = "Poor";
+      qualityClass = "q-poor";
+    }
+
+    qualityBadge.innerHTML = `<span class="quality-badge ${qualityClass}">${quality} Coverage</span>`;
+  }
 });
