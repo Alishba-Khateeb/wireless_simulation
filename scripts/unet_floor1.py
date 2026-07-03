@@ -1,14 +1,17 @@
 """
-unet_floor1.py
+unet_floor1.py - Improved version with better physics modeling
 
 Image-to-image RSSI heatmap regression for a FIXED floorplan with a
 VARIABLE number/position of APs.
 
-Input tensor (3 x 40 x 40):
+Input tensor (7 x 40 x 40):
     channel 0: wall mask       (1.0 = wall cell, 0.0 = free space) - constant
-    channel 1: AP position map (sum of small Gaussian bumps at each AP's
-               grid cell) - varies per simulation, works for any AP count
-    channel 2: FSPL distance map (normalized distance to nearest AP)
+    channel 1: AP position map (sum of small Gaussian bumps at each AP's grid cell)
+    channel 2: distance to AP1 (normalized)
+    channel 3: distance to AP2 (normalized)
+    channel 4: distance to AP3 (normalized, zeros if no AP3)
+    channel 5: distance to AP4 (normalized, zeros if no AP4)
+    channel 6: wall crossings map (estimated signal attenuation through walls)
 
 Output tensor (1 x 40 x 40):
     predicted RSSI heatmap in dBm, normalized during training and
@@ -32,9 +35,9 @@ from torch.utils.data import Dataset, DataLoader
 from tqdm import tqdm
 
 
-GRID_SIZE = 40          # matches your 40x40 heatmap
-FLOOR_EXTENT_M = 35.0    # your floor is 35 x 35 m
-AP_SIGMA_CELLS = 1.2     # width of the Gaussian bump marking an AP
+GRID_SIZE = 40
+FLOOR_EXTENT_M = 35.0
+AP_SIGMA_CELLS = 1.2
 
 
 # --------------------------------------------------------------------------
@@ -45,10 +48,10 @@ AP_SIGMA_CELLS = 1.2     # width of the Gaussian bump marking an AP
 class Simulation:
     """One training example: a floorplan (shared) + AP placement + ground truth."""
     sim_id: str
-    ap_positions_m: list[tuple[float, float]]   # [(x, y), ...] in metres
-    rssi_grid: np.ndarray                        # shape (40, 40), dBm, ground truth
-    wall_mask: np.ndarray                        # shape (40, 40), 0/1 (can be shared across sims)
-    base_sim_id: str = ""                        # Used for grouping (now same as sim_id)
+    ap_positions_m: list[tuple[float, float]]
+    rssi_grid: np.ndarray
+    wall_mask: np.ndarray
+    base_sim_id: str = ""
 
 
 def load_all_simulations(
@@ -160,25 +163,64 @@ def ap_position_map(
     return np.clip(out, 0, 1).astype(np.float32)
 
 
-def fspl_distance_map(
+def distance_to_each_ap(
     ap_positions_m: list[tuple[float, float]],
     grid_size: int = GRID_SIZE,
     floor_extent_m: float = FLOOR_EXTENT_M,
+    max_aps: int = 4,
 ) -> np.ndarray:
-    """Create a distance map: normalized distance from each cell to nearest AP."""
+    """Create distance maps to each AP (up to max_aps APs)."""
     cell_m = floor_extent_m / grid_size
     yy, xx = np.mgrid[0:grid_size, 0:grid_size]
     yy_m = yy * cell_m
     xx_m = xx * cell_m
     
-    min_dist = np.full((grid_size, grid_size), np.inf, dtype=np.float32)
-    for ap_x_m, ap_y_m in ap_positions_m:
-        dist = np.sqrt((xx_m - ap_x_m) ** 2 + (yy_m - ap_y_m) ** 2)
-        min_dist = np.minimum(min_dist, dist)
+    channels = []
+    for i in range(max_aps):
+        if i < len(ap_positions_m):
+            ap_x_m, ap_y_m = ap_positions_m[i]
+            dist = np.sqrt((xx_m - ap_x_m) ** 2 + (yy_m - ap_y_m) ** 2)
+            max_dist = np.sqrt(floor_extent_m ** 2 + floor_extent_m ** 2)
+            channels.append(np.clip(dist / max_dist, 0, 1).astype(np.float32))
+        else:
+            channels.append(np.ones((grid_size, grid_size), dtype=np.float32))
     
-    max_dist = np.sqrt(floor_extent_m ** 2 + floor_extent_m ** 2)
-    normalized = np.clip(min_dist / max_dist, 0, 1).astype(np.float32)
-    return normalized
+    return np.stack(channels, axis=0)
+
+
+def wall_crossing_map(
+    ap_positions_m: list[tuple[float, float]],
+    wall_mask: np.ndarray,
+    grid_size: int = GRID_SIZE,
+    floor_extent_m: float = FLOOR_EXTENT_M,
+) -> np.ndarray:
+    """Estimate wall crossings using line-of-sight sampling."""
+    cell_m = floor_extent_m / grid_size
+    yy, xx = np.mgrid[0:grid_size, 0:grid_size]
+    yy_m = yy * cell_m
+    xx_m = xx * cell_m
+    
+    wall_crossings = np.zeros((grid_size, grid_size), dtype=np.float32)
+    
+    for ap_x_m, ap_y_m in ap_positions_m:
+        ap_crossings = np.zeros((grid_size, grid_size), dtype=np.float32)
+        for r in range(grid_size):
+            for c in range(grid_size):
+                x1, y1 = ap_x_m, ap_y_m
+                x2, y2 = xx_m[r, c], yy_m[r, c]
+                n_samples = 20
+                crossings = 0
+                for t in np.linspace(0, 1, n_samples):
+                    x = x1 + t * (x2 - x1)
+                    y = y1 + t * (y2 - y1)
+                    cx = int(np.clip(x / cell_m, 0, grid_size - 1))
+                    cy = int(np.clip(y / cell_m, 0, grid_size - 1))
+                    if wall_mask[cy, cx] > 0.5:
+                        crossings += 1
+                ap_crossings[r, c] = crossings / n_samples
+        wall_crossings = np.maximum(wall_crossings, ap_crossings)
+    
+    return wall_crossings
 
 
 # --------------------------------------------------------------------------
@@ -208,16 +250,24 @@ class Floor1HeatmapDataset(Dataset):
     def __getitem__(self, idx):
         sim = self.sims[idx]
         ap_map = ap_position_map(sim.ap_positions_m)
-        fspl_map = fspl_distance_map(sim.ap_positions_m)
+        dist_maps = distance_to_each_ap(sim.ap_positions_m)
+        wall_crossings = wall_crossing_map(sim.ap_positions_m, sim.wall_mask)
 
-        x = np.stack([sim.wall_mask, ap_map, fspl_map], axis=0)          # (3, 40, 40)
-        y = self._normalize_rssi(sim.rssi_grid)[None, :, :]     # (1, 40, 40)
+        # 7 channels: wall_mask, ap_map, dist_to_ap1, dist_to_ap2, dist_to_ap3, dist_to_ap4, wall_crossings
+        x = np.concatenate([
+            sim.wall_mask[np.newaxis],
+            ap_map[np.newaxis],
+            dist_maps,
+            wall_crossings[np.newaxis]
+        ], axis=0)
+        
+        y = self._normalize_rssi(sim.rssi_grid)[None, :, :]
 
         return torch.from_numpy(x).float(), torch.from_numpy(y).float()
 
 
 # --------------------------------------------------------------------------
-# 3. Small U-Net (Optimized for Small Datasets)
+# 3. Improved U-Net (Larger capacity for better accuracy)
 # --------------------------------------------------------------------------
 
 class ConvBlock(nn.Module):
@@ -255,14 +305,14 @@ class ResConvBlock(nn.Module):
 
 
 class SmallUNet(nn.Module):
-    def __init__(self, in_channels=3, out_channels=1, base=8): # Reduced base from 16 to 8
+    def __init__(self, in_channels=7, out_channels=1, base=32):
         super().__init__()
         self.enc1 = ResConvBlock(in_channels, base)
         self.enc2 = ResConvBlock(base, base * 2)
         self.enc3 = ResConvBlock(base * 2, base * 4)
 
         self.pool = nn.MaxPool2d(2)
-        self.dropout = nn.Dropout2d(0.2) # Added dropout to prevent overfitting
+        self.dropout = nn.Dropout2d(0.1)
 
         self.bottleneck = ResConvBlock(base * 4, base * 8)
 
@@ -276,22 +326,22 @@ class SmallUNet(nn.Module):
         self.head = nn.Conv2d(base, out_channels, 1)
 
     def forward(self, x):
-        e1 = self.enc1(x)                 
-        e2 = self.enc2(self.pool(e1))      
-        e3 = self.enc3(self.pool(e2))      
+        e1 = self.enc1(x)
+        e2 = self.enc2(self.pool(e1))
+        e3 = self.enc3(self.pool(e2))
 
-        b = self.bottleneck(self.pool(e3))  
-        b = self.dropout(b) # Apply dropout at bottleneck
+        b = self.bottleneck(self.pool(e3))
+        b = self.dropout(b)
 
-        d3 = self.up3(b)                    
+        d3 = self.up3(b)
         d3 = self.dec3(torch.cat([d3, e3], dim=1))
-        d2 = self.up2(d3)                   
+        d2 = self.up2(d3)
         d2 = self.dec2(torch.cat([d2, e2], dim=1))
-        d1 = self.up1(d2)                   
+        d1 = self.up1(d2)
         d1 = self.dec1(torch.cat([d1, e1], dim=1))
 
         out = self.head(d1)
-        return out  # Removed Sigmoid to prevent vanishing gradients at extremes
+        return out
 
 
 # --------------------------------------------------------------------------
@@ -312,16 +362,15 @@ def train_unet(
     val_sims: list[Simulation],
     base_sims_count: int,
     all_sims_count: int,
-    epochs: int = 80,
-    batch_size: int = 16, # Increased batch size for stability
-    lr: float = 3e-4,     # Lowered LR for small dataset
-    patience: int = 20,   # Increased patience
+    epochs: int = 150,
+    batch_size: int = 8,
+    lr: float = 1e-3,
+    patience: int = 25,
     device: str | None = None,
     checkpoint_path: str | Path = "unet_floor1.pt",
 ):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
 
-    # --- 3. Show GPU Information ---
     print("=" * 70)
     print("DEVICE HARDWARE PROFILE")
     print("=" * 70)
@@ -333,14 +382,13 @@ def train_unet(
         print("Running Architecture: CPU Execution mode")
     print("=" * 70 + "\n")
 
-    # --- 2. Print Dataset Statistics ---
     print("=" * 70)
     print("DATASET COMPOSITION SUMMARY")
     print("=" * 70)
     print(f"Original Base Simulations : {base_sims_count}")
-    print(f"Augmented Structural Count: {all_sims_count}")
-    print(f"Training Array Splitting  : {len(train_sims)} samples")
-    print(f"Validation Target Group   : {len(val_sims)} samples")
+    print(f"Total Simulations         : {all_sims_count}")
+    print(f"Training samples          : {len(train_sims)}")
+    print(f"Validation samples        : {len(val_sims)}")
     print(f"Train Step Iterations     : {math.ceil(len(train_sims) / batch_size)}")
     print(f"Validation Iterations     : {math.ceil(len(val_sims) / batch_size)}")
     print("=" * 70 + "\n")
@@ -350,23 +398,21 @@ def train_unet(
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
-    model = SmallUNet(in_channels=3).to(device)
+    model = SmallUNet(in_channels=7, base=32).to(device)
 
-    # --- 4. Print Model Information ---
     total_params = sum(p.numel() for p in model.parameters())
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     print("=" * 70)
     print("NETWORK ARCHITECTURE STRUCTURAL HIGHLIGHTS")
     print("=" * 70)
-    print(f"Total Structural Nodes     : {total_params:,}")
-    print(f"Trainable Active Parameters: {trainable_params:,}")
+    print(f"Input Channels            : 7")
+    print(f"Base Channels             : 32")
+    print(f"Total Parameters          : {total_params:,}")
+    print(f"Trainable Parameters      : {trainable_params:,}")
     print("=" * 70 + "\n")
 
-    # Switched to AdamW with higher weight decay for better regularization
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-3)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=10)
-    
-    # Switched to L1Loss to directly optimize the MAE metric
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-6)
     loss_fn = nn.L1Loss()
 
     best_val = math.inf
@@ -379,7 +425,6 @@ def train_unet(
         epoch_start = time.time()
         current_lr = optimizer.param_groups[0]["lr"]
 
-        # --- Train Loop ---
         model.train()
         train_loss = 0.0
         train_mae_accum = 0.0
@@ -389,7 +434,6 @@ def train_unet(
             x, y = x.to(device), y.to(device)
             optimizer.zero_grad()
             
-            # Clamp predictions to [0, 1] before loss calculation
             pred = torch.clamp(model(x), 0.0, 1.0)
             loss = loss_fn(pred, y)
             loss.backward()
@@ -406,11 +450,10 @@ def train_unet(
         train_loss /= len(train_ds)
         train_mae = train_mae_accum / (len(train_ds) * GRID_SIZE * GRID_SIZE)
 
-        # --- Evaluation Loop ---
         model.eval()
         val_loss = 0.0
         val_mae_accum = 0.0
-        val_mse_accum = 0.0 # Added to correctly calculate RMSE
+        val_mse_accum = 0.0
         
         with torch.no_grad():
             for x, y in val_loader:
@@ -426,10 +469,10 @@ def train_unet(
 
         val_loss /= len(val_ds)
         val_mse = val_mse_accum / len(val_ds)
-        val_rmse = math.sqrt(val_mse) # Correct RMSE calculation
+        val_rmse = math.sqrt(val_mse)
         val_mae = val_mae_accum / (len(val_ds) * GRID_SIZE * GRID_SIZE)
         
-        scheduler.step(val_loss)
+        scheduler.step()
 
         epoch_elapsed = time.time() - epoch_start
         total_elapsed = time.time() - start_time
@@ -451,7 +494,6 @@ def train_unet(
         print("=" * 90)
         print(f"Epoch {epoch + 1:02d}/{epochs:02d} | active Learning Rate: {current_lr:.6f}{model_updated_flag}")
         print("-" * 90)
-        # Updated print statements to reflect L1 Loss instead of MSE
         print(f"  Train Metrics -> Loss (L1): {train_loss:.5f} | Precision MAE: {train_mae:.2f} dBm")
         print(f"  Val Metrics   -> Loss (L1): {val_loss:.5f} | Precision MAE: {val_mae:.2f} dBm | RMSE: {val_rmse:.5f}")
         print(f"  Patience State-> Tracking Counter: {early_stop_counter}/{patience} | Best Target Validation Loss: {best_val:.5f}")
@@ -488,7 +530,7 @@ def predict_heatmap(
 ) -> np.ndarray:
     """
     Predict RSSI heatmap from AP positions using a trained U-Net model.
-    Supports 2, 3, or 5 input channels.
+    Supports 7 input channels with physics-based features.
     """
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     
@@ -503,32 +545,29 @@ def predict_heatmap(
     model.to(device)
 
     ap_map = ap_position_map(ap_positions_m)
-    fspl_map = fspl_distance_map(ap_positions_m)
-    
+    dist_maps = distance_to_each_ap(ap_positions_m)
+    wall_crossings = wall_crossing_map(ap_positions_m, wall_mask)
+
     expected_channels = _infer_model_input_channels(model)
     
-    channels = [wall_mask, ap_map, fspl_map] 
+    # Build 7 channels
+    channels = [wall_mask, ap_map]
+    channels.extend([dist_maps[i] for i in range(dist_maps.shape[0])])
+    channels.append(wall_crossings)
     
-    if expected_channels == 2:
-        final_channels = channels[:2]
-    elif expected_channels == 3:
-        final_channels = channels
-    elif expected_channels == 5:
-        grid_size = wall_mask.shape[0]
-        y_coords, x_coords = np.mgrid[0:grid_size, 0:grid_size]
-        x_norm = (x_coords / (grid_size - 1)).astype(np.float32)
-        y_norm = (y_coords / (grid_size - 1)).astype(np.float32)
-        final_channels = channels + [x_norm, y_norm]
-    else:
-        raise ValueError(f"Unsupported model input channel count: {expected_channels}.")
+    # Match expected channels (should be 7)
+    if len(channels) > expected_channels:
+        channels = channels[:expected_channels]
+    elif len(channels) < expected_channels:
+        while len(channels) < expected_channels:
+            channels.append(np.zeros_like(wall_mask))
 
-    x = np.stack(final_channels, axis=0)[None, :, :, :]
+    x = np.stack(channels, axis=0)[None, :, :, :]
     x = torch.from_numpy(x).float().to(device)
 
     with torch.no_grad():
-        pred = model(x).cpu().numpy()[0, 0]  # (40, 40), raw output
+        pred = model(x).cpu().numpy()[0, 0]
         
-    # Clamp to [0, 1] before denormalizing
     pred = np.clip(pred, 0.0, 1.0)
     return pred * (rssi_max - rssi_min) + rssi_min
 
@@ -562,16 +601,15 @@ if __name__ == "__main__":
     from sklearn.model_selection import GroupShuffleSplit
 
     sys.path.insert(0, str(_Path(__file__).resolve().parent))
-    # Removed augment_all import as requested
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset-root", type=str, default="Dataset_floor1")
     parser.add_argument("--coords-dirname", type=str, default="AP_Coordinates")
     parser.add_argument("--rssi-dirname", type=str, default="RSSI_Matrices")
-    parser.add_argument("--epochs", type=int, default=None, help="Overrides automated execution cap limits")
+    parser.add_argument("--epochs", type=int, default=150, help="Number of training epochs")
     parser.add_argument("--val-fraction", type=float, default=0.2)
     parser.add_argument("--random-state", type=int, default=42)
-    parser.add_argument("--patience", type=int, default=20, help="Early stopping patience threshold counter flag")
+    parser.add_argument("--patience", type=int, default=25, help="Early stopping patience threshold counter flag")
     args = parser.parse_args()
     
     base_sims = load_all_simulations(
@@ -581,7 +619,6 @@ if __name__ == "__main__":
         wall_segments=my_floor1_walls,
     )
 
-    # Directly use base simulations without augmentation
     all_sims = base_sims
     for s in all_sims:
         s.base_sim_id = s.sim_id
@@ -592,24 +629,11 @@ if __name__ == "__main__":
     train_sims = [all_sims[i] for i in train_idx]
     val_sims = [all_sims[i] for i in val_idx]
 
-    if args.epochs is None:
-        num_base = len(base_sims)
-        if num_base < 100:
-            chosen_epochs = 80
-        elif num_base < 300:
-            chosen_epochs = 60
-        elif num_base < 1000:
-            chosen_epochs = 40
-        else:
-            chosen_epochs = 25
-    else:
-        chosen_epochs = args.epochs
-
     train_unet(
         train_sims=train_sims,
         val_sims=val_sims,
         base_sims_count=len(base_sims),
         all_sims_count=len(all_sims),
-        epochs=chosen_epochs,
+        epochs=args.epochs,
         patience=args.patience
     )

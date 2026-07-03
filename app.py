@@ -41,7 +41,7 @@ class Floor1UnetTrainRequest(BaseModel):
     checkpoint_out: str | None = None
 
 class Floor1UnetPredictRequest(BaseModel):
-    checkpoint_path: str = Field(default="artifacts/models/unet_floor1.pt", min_length=1)
+    checkpoint_path: str = Field(default="artifacts/unet_floor1.pt", min_length=1)
     dataset_root: str = Field(default="Dataset_floor1", min_length=1)
     coords_dirname: str = Field(default="AP_Coordinates", min_length=1)
     rssi_dirname: str = Field(default="RSSI_Matrices", min_length=1)
@@ -196,7 +196,7 @@ def _floor1_unet_train_service(payload: Floor1UnetTrainRequest) -> dict[str, Any
     import unet_floor1
 
     dataset_root = _resolve_project_path(payload.dataset_root, must_exist=True)
-    checkpoint_out = _resolve_project_path(payload.checkpoint_out or "unet_floor1.pt")
+    checkpoint_out = _resolve_project_path(payload.checkpoint_out or "artifacts/unet_floor1.pt")
 
     # Load and Prepare Data
     base_sims = unet_floor1.load_all_simulations(
