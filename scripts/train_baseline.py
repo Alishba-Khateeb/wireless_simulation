@@ -33,7 +33,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--test-size", type=float, default=0.2, help="Hold-out fraction.")
     parser.add_argument(
         "--split-strategy",
-        choices=("random", "by_environment"),
+        choices=("random", "by_environment", "by_simulation", "by_simulation_order"),
         default="random",
         help="How to create train and test splits.",
     )

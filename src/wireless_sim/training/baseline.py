@@ -51,14 +51,19 @@ def _split_dataset(
             random_state=random_state,
         )
 
-    if split_strategy == "by_environment":
-        groups = dataset.metadata["environment"]
+    if split_strategy in {"by_environment", "by_simulation"}:
+        group_column = "environment" if split_strategy == "by_environment" else "simulation_id"
+        if group_column not in dataset.metadata:
+            raise ValueError(
+                f"Split strategy '{split_strategy}' requires metadata column '{group_column}'."
+            )
+        groups = dataset.metadata[group_column]
         unique_groups = list(groups.drop_duplicates())
         if len(unique_groups) < 2:
             raise ValueError(
-                "Split strategy 'by_environment' requires at least 2 environments, "
+                f"Split strategy '{split_strategy}' requires at least 2 groups, "
                 f"but found {len(unique_groups)} ({unique_groups}). Use 'random' for a "
-                "single environment."
+                "single group."
             )
         splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
         try:
@@ -66,7 +71,7 @@ def _split_dataset(
         except ValueError as exc:
             raise ValueError(
                 "Unable to split by environment. Adjust test_size or provide more distinct "
-                f"environments. Found {len(unique_groups)} environments: {unique_groups}."
+                f"groups. Found {len(unique_groups)} groups: {unique_groups}."
             ) from exc
         return (
             dataset.features.iloc[train_index].reset_index(drop=True),
@@ -75,6 +80,34 @@ def _split_dataset(
             dataset.target.iloc[test_index].reset_index(drop=True),
             dataset.metadata.iloc[train_index].reset_index(drop=True),
             dataset.metadata.iloc[test_index].reset_index(drop=True),
+        )
+
+    if split_strategy == "by_simulation_order":
+        group_column = "simulation_id"
+        if group_column not in dataset.metadata:
+            raise ValueError(
+                "Split strategy 'by_simulation_order' requires metadata column 'simulation_id'."
+            )
+        unique_groups = sorted(dataset.metadata[group_column].drop_duplicates())
+        if len(unique_groups) < 2:
+            raise ValueError("'by_simulation_order' requires at least 2 simulations.")
+
+        test_group_count = max(1, int(round(len(unique_groups) * test_size)))
+        if test_group_count >= len(unique_groups):
+            raise ValueError(
+                "test_size leaves no training simulations. Reduce test_size for ordered split."
+            )
+        test_groups = set(unique_groups[-test_group_count:])
+        test_mask = dataset.metadata[group_column].isin(test_groups).to_numpy()
+        train_mask = ~test_mask
+
+        return (
+            dataset.features.loc[train_mask].reset_index(drop=True),
+            dataset.features.loc[test_mask].reset_index(drop=True),
+            dataset.target.loc[train_mask].reset_index(drop=True),
+            dataset.target.loc[test_mask].reset_index(drop=True),
+            dataset.metadata.loc[train_mask].reset_index(drop=True),
+            dataset.metadata.loc[test_mask].reset_index(drop=True),
         )
 
     raise ValueError(f"Unsupported split strategy: {split_strategy}")

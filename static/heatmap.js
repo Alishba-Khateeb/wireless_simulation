@@ -48,16 +48,32 @@ function colourMap(t) {
  * @param {number} dbmMax     colour-scale maximum (maps to red)
  * @param {Array}  apMarkers  [{row, col, label}, ...]
  */
-function renderHeatmap(canvas, grid, dbmMin, dbmMax, apMarkers) {
+function renderHeatmap(canvas, grid, dbmMin, dbmMax, apMarkers, wallMask, wallSegments) {
     const rows = grid.length;
     const cols = grid[0].length;
+    const displayScale = 12;
+    const displayWidth = cols * displayScale;
+    const displayHeight = rows * displayScale;
 
-    // Work at native 40×40 first, then let CSS scale it
-    canvas.width = cols;
-    canvas.height = rows;
+    canvas.width = displayWidth;
+    canvas.height = displayHeight;
 
     const ctx = canvas.getContext("2d");
-    const imageData = ctx.createImageData(cols, rows);
+    ctx.imageSmoothingEnabled = false;
+    ctx.webkitImageSmoothingEnabled = false;
+    ctx.mozImageSmoothingEnabled = false;
+    ctx.msImageSmoothingEnabled = false;
+
+    const offscreen = document.createElement("canvas");
+    offscreen.width = cols;
+    offscreen.height = rows;
+    const offCtx = offscreen.getContext("2d");
+    offCtx.imageSmoothingEnabled = false;
+    offCtx.webkitImageSmoothingEnabled = false;
+    offCtx.mozImageSmoothingEnabled = false;
+    offCtx.msImageSmoothingEnabled = false;
+
+    const imageData = offCtx.createImageData(cols, rows);
     const data = imageData.data;
     const span = dbmMax - dbmMin || 1;
 
@@ -72,31 +88,65 @@ function renderHeatmap(canvas, grid, dbmMin, dbmMax, apMarkers) {
             data[idx + 3] = 255;
         }
     }
-    ctx.putImageData(imageData, 0, 0);
+    offCtx.putImageData(imageData, 0, 0);
+    ctx.clearRect(0, 0, displayWidth, displayHeight);
+    ctx.drawImage(offscreen, 0, 0, displayWidth, displayHeight);
 
-    // ── Draw AP markers ───────────────────────────────────────────────────
-    apMarkers.forEach(({ row, col, label }) => {
-        const cx = col + 0.5;
-        const cy = row + 0.5;
+    const dataScale = (cols - 1) / 35.0;
+    const pixelScale = dataScale * displayScale;
 
-        // outer white glow
+    if (Array.isArray(wallSegments) && wallSegments.length > 0) {
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = 1.1;
+        ctx.lineCap = "butt";
+        ctx.lineJoin = "miter";
         ctx.beginPath();
-        ctx.arc(cx, cy, 1.8, 0, 2 * Math.PI);
+        wallSegments.forEach(([x1, y1, x2, y2]) => {
+            const px1 = x1 * pixelScale;
+            const py1 = (35.0 - y1) * pixelScale;
+            const px2 = x2 * pixelScale;
+            const py2 = (35.0 - y2) * pixelScale;
+            ctx.moveTo(px1, py1);
+            ctx.lineTo(px2, py2);
+        });
+        ctx.stroke();
+    } else if (wallMask && wallMask.length === rows) {
+        ctx.fillStyle = "rgba(0,0,0,0.9)";
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (wallMask[r][c] > 0.5) {
+                    ctx.fillRect(c * displayScale, r * displayScale, displayScale, displayScale);
+                }
+            }
+        }
+    }
+
+    apMarkers.forEach(({ row, col, label }) => {
+        const cx = (col + 0.5) * displayScale;
+        const cy = (row + 0.5) * displayScale;
+        const outerR = displayScale * 0.15;
+        const innerR = displayScale * 0.08;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, 2 * Math.PI);
         ctx.fillStyle = "rgba(255,255,255,0.85)";
         ctx.fill();
 
-        // dark centre dot
         ctx.beginPath();
-        ctx.arc(cx, cy, 0.9, 0, 2 * Math.PI);
+        ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
         ctx.fillStyle = "rgba(0,0,0,0.85)";
         ctx.fill();
 
-        // label (drawn at 1× canvas coords, will be readable after CSS upscaling)
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 2.2px sans-serif";
+        ctx.font = `bold ${Math.max(10, displayScale * 0.18)}px sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText(label, cx, cy - 2.2);
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, cy - displayScale * 0.18);
     });
+}
+
+function buildColorbarBackground() {
+    return `linear-gradient(to top, ${COLOUR_STOPS.map(([t, c]) => `rgb(${c.join(",")})`).join(", ")})`;
 }
 
 // ── Signal quality helper ────────────────────────────────────────────────────
@@ -134,17 +184,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const fd = new FormData(form);
         const body = {
             checkpoint_path: fd.get("checkpoint_path"),
+            dataset_root: fd.get("dataset_root"),
+            coords_dirname: fd.get("coords_dirname"),
+            rssi_dirname: fd.get("rssi_dirname"),
+            device: fd.get("device") || "auto",
             ap1_x: parseFloat(fd.get("ap1_x")),
             ap1_y: parseFloat(fd.get("ap1_y")),
             ap2_x: parseFloat(fd.get("ap2_x")),
             ap2_y: parseFloat(fd.get("ap2_y")),
-            device: fd.get("device"),
         };
-        const fp = fd.get("floorplan_path");
-        if (fp && fp.trim()) body.floorplan_path = fp.trim();
 
         try {
-            const resp = await fetch("/api/predict/heatmap", {
+            const resp = await fetch("/api/predict/floor1/unet", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
@@ -159,16 +210,33 @@ document.addEventListener("DOMContentLoaded", () => {
             const grid = data.heatmap_dbm;
             const dMin = data.rssi_min_dbm;
             const dMax = data.rssi_max_dbm;
+            const wallMask = data.wall_mask;
+            const wallSegments = data.wall_segments;
+
+            // if the server did not provide grid coordinates, derive them from world coords
+            const apMarkers = data.ap_markers.map(marker => {
+                if (marker.row != null && marker.col != null) {
+                    return marker;
+                }
+                const cols = canvas.width || 40;
+                const rows = canvas.height || 40;
+                const x = marker.x_m;
+                const y = marker.y_m;
+                const col = Math.round(Math.max(0, Math.min(cols - 1, (x / 35) * (cols - 1))));
+                const row = Math.round(Math.max(0, Math.min(rows - 1, ((35 - y) / 35) * (rows - 1))));
+                return { ...marker, row, col };
+            });
 
             // render canvas
             placeholder.style.display = "none";
             canvas.style.display = "block";
-            legend.style.display = "block";
-            renderHeatmap(canvas, grid, dMin, dMax, data.ap_markers);
+            legend.style.display = "flex";
+            renderHeatmap(canvas, grid, dMin, dMax, apMarkers, wallMask, wallSegments);
+            document.getElementById("hm-colorbar").style.background = buildColorbarBackground();
 
             // legend labels
-            legendMin.textContent = `${dMin.toFixed(1)} dBm`;
-            legendMax.textContent = `${dMax.toFixed(1)} dBm`;
+            legendMin.textContent = `${dMax.toFixed(1)} dBm`;
+            legendMax.textContent = `${dMin.toFixed(1)} dBm`;
 
             // compute mean dBm for quality badge
             let sum = 0, count = 0;
@@ -186,7 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="stat-chip"><span>Mean RSRP</span>${meanDbm.toFixed(1)} dBm</div>
         <div class="stat-chip"><span>Min</span>${dMin.toFixed(1)} dBm</div>
         <div class="stat-chip"><span>Max</span>${dMax.toFixed(1)} dBm</div>
-        <div class="stat-chip"><span>Device</span>${data.device}</div>
+        <div class="stat-chip"><span>Model</span>${data.model_path ? data.model_path.split("/").pop() : "floor1_unet.pt"}</div>
       `;
 
             // quality badge

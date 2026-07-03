@@ -94,6 +94,7 @@ function renderRuntime(runtime) {
 
 function renderCatalogItems(containerId, items, formatter) {
   const node = byId(containerId);
+  if (!node) return;
   if (!items || items.length === 0) {
     node.innerHTML = "<p class='placeholder-line'>Nothing detected yet.</p>";
     return;
@@ -116,6 +117,29 @@ function populateDatalists(catalog) {
 }
 
 function renderResult(panelId, payload) {
+  if (payload.runs) {
+    const rows = payload.runs.map((run) => ({
+      model: run.model,
+      status: run.status,
+      mae: run.metrics?.mae ?? "",
+      rmse: run.metrics?.rmse ?? "",
+      r2: run.metrics?.r2 ?? "",
+      artifact: run.saved_model ?? "",
+      error: run.error ?? "",
+    }));
+    byId(panelId).innerHTML = `
+      <div class="result-card">
+        <div class="result-meta">
+          <p><strong>Output directory:</strong> <span class="mono">${escapeHtml(payload.output_dir)}</span></p>
+          <p><strong>Summary:</strong> <span class="mono">${escapeHtml(payload.summary_path)}</span></p>
+          <p><strong>Samples:</strong> ${escapeHtml(payload.samples)} · <strong>Simulations:</strong> ${escapeHtml(payload.simulations)} · <strong>Features:</strong> ${escapeHtml(payload.feature_count)}</p>
+        </div>
+        ${renderTable({ columns: ["model", "status", "mae", "rmse", "r2", "artifact", "error"], rows })}
+      </div>
+    `;
+    return;
+  }
+
   const metrics = payload.metrics || {};
   const metricsHtml = Object.keys(metrics).length
     ? `
@@ -248,6 +272,24 @@ async function loadStatus() {
 }
 
 function bindForms() {
+  byId("floor1-train-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await submitJson({
+      formId: "floor1-train-form",
+      endpoint: "/api/train/floor1/all",
+      statusId: "floor1-train-status",
+      resultId: "floor1-train-result",
+      numericFields: [
+        "test_size",
+        "frequency_mhz",
+        "tx_power_dbm",
+        "n_estimators",
+        "max_depth",
+      ],
+      successMessage: "Floor1 benchmark finished.",
+    });
+  });
+
   byId("baseline-train-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     await submitJson({

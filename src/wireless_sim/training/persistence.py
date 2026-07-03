@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import joblib
-import torch
 
 
 @dataclass(slots=True)
@@ -50,6 +49,11 @@ def save_cnn_checkpoint(
     training_losses: list[float],
 ) -> Path:
     """Persist a CNN checkpoint for later loading or inspection."""
+
+    try:
+        import torch
+    except ImportError as exc:
+        raise ImportError("PyTorch is required to save CNN checkpoints.") from exc
 
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)

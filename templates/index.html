@@ -27,11 +27,11 @@
         <p class="eyebrow">FastAPI Control Room</p>
         <h1>Wireless Simulation Studio</h1>
         <p class="hero-text">
-          Train baseline regressors, evaluate saved models, and run CNN experiments from one
-          accessible browser UI built for quick iteration instead of terminal spelunking.
+          Train all floor1 surrogate baselines, compare metrics, save model artifacts, and use
+          those weights for heatmap prediction from one accessible browser UI.
         </p>
         <div class="hero-actions">
-          <a class="hero-link" href="#baseline-train-panel">Train baseline</a>
+          <a class="hero-link" href="#floor1-train-panel">Train floor1 models</a>
           <a class="hero-link" href="#baseline-test-panel">Test model</a>
           <a class="hero-link" href="#cnn-train-panel">Train CNN</a>
           <a class="hero-link" href="/predictor">Live predictor</a>
@@ -53,6 +53,60 @@
 
  
     <section class="workspace-grid">
+      <article class="work-panel" id="floor1-train-panel">
+        <div class="panel-heading">
+          <p class="panel-kicker">Floor1 Benchmark</p>
+          <h2>Train all surrogate models</h2>
+        </div>
+        <p class="panel-copy">
+          Builds the master coordinate dataset, trains every available classical model, and saves
+          weights, predictions, feature importance, and comparison reports under artifacts/floor1.
+        </p>
+
+        <form id="floor1-train-form" class="studio-form">
+          <div class="field-grid">
+            <label class="field">
+              <span>Dataset root</span>
+              <input name="dataset_root" value="Dataset_floor1" required />
+            </label>
+            <label class="field">
+              <span>Run name</span>
+              <input name="run_name" value="latest" placeholder="auto timestamp" />
+            </label>
+            <label class="field">
+              <span>Output root</span>
+              <input name="output_root" value="artifacts/floor1" required />
+            </label>
+            <label class="field">
+              <span>Test size</span>
+              <input name="test_size" type="number" min="0.05" max="0.95" step="0.05" value="0.2" />
+            </label>
+            <label class="field">
+              <span>Frequency MHz</span>
+              <input name="frequency_mhz" type="number" min="1" step="1" value="2400" />
+            </label>
+            <label class="field">
+              <span>TX power dBm</span>
+              <input name="tx_power_dbm" type="number" step="0.5" value="0" />
+            </label>
+            <label class="field">
+              <span>Trees / iterations</span>
+              <input name="n_estimators" type="number" min="1" step="1" value="300" />
+            </label>
+            <label class="field">
+              <span>Max depth</span>
+              <input name="max_depth" type="number" min="1" step="1" placeholder="model default" />
+            </label>
+          </div>
+          <button type="submit" class="primary-button">Train all floor1 models</button>
+        </form>
+
+        <section class="result-panel" aria-live="polite">
+          <div id="floor1-train-status" class="status-line">Ready.</div>
+          <div id="floor1-train-result"></div>
+        </section>
+      </article>
+
       <article class="work-panel" id="baseline-train-panel">
         <div class="panel-heading">
           <p class="panel-kicker">Baseline Lab</p>
